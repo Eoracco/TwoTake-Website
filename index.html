@@ -1,164 +1,223 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111528">
-  <meta name="description" content="TwoTake captures vertical and horizontal video and photos at the same time, so one beautiful moment is ready everywhere.">
-  <meta property="og:title" content="TwoTake — Shoot Vertical + Horizontal at Once">
-  <meta property="og:description" content="One tap captures both 9:16 vertical and 16:9 horizontal. No retakes. No cropping later.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="TwoTake saves a full 9:16 photo or video plus a ready-to-share 16:9 crop from the same moment.">
+  <meta property="og:title" content="TwoTake — One moment. Both formats.">
+  <meta property="og:description" content="One tap saves the full 9:16 frame and a ready 16:9 crop from the same capture.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="assets/life-hero-v2.png">
-  <title>TwoTake — Shoot Vertical + Horizontal at Once</title>
+  <title>TwoTake — One moment. Both formats.</title>
   <link rel="icon" href="assets/app-icon.png">
   <link rel="apple-touch-icon" href="assets/app-icon.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="home-body">
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="scroll-progress" aria-hidden="true"></div>
-
-  <header class="hero-nav">
-    <a class="brand brand-light" href="index.html" aria-label="TwoTake home">
-      <img src="assets/app-icon.png" alt="" width="42" height="42">
+  <header class="site-header home-header">
+    <a class="brand" href="index.html" aria-label="TwoTake home">
+      <img src="assets/app-icon.png" alt="" width="34" height="34">
       <span>TwoTake</span>
     </a>
     <nav aria-label="Main navigation">
-      <a href="#moments">Moments</a>
-      <a href="#camera">Camera</a>
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
       <a href="privacy.html">Privacy</a>
-      <a class="nav-download nav-download-light" href="https://apps.apple.com/us/app/twotake-9-16-16-9-camera/id6802524670" target="_blank" rel="noopener">Get TwoTake</a>
+      <a class="nav-download" href="https://apps.apple.com/us/app/twotake-9-16-16-9-camera/id6802524670" target="_blank" rel="noopener">Get the app</a>
     </nav>
   </header>
 
   <main id="main">
-    <section class="life-hero">
-      <img class="hero-photo" data-parallax="0.10" src="assets/life-hero-v2.png" alt="Friends laughing together by a lake at sunset">
-      <div class="hero-shade"></div>
-      <div class="life-hero-copy">
-        <p class="warm-kicker"><span></span> ONE TAP · TWO FORMATS</p>
-        <h1><span>Shoot once.</span><span>Get both.</span></h1>
-        <p class="hero-value-line">Vertical <b>9:16</b> + horizontal <b>16:9</b>, captured at the same time.</p>
-        <p class="hero-support">No retakes. No cropping later. Just stay in the moment — TwoTake saves both versions automatically.</p>
-        <div class="hero-actions">
-          <a class="app-store-button" href="https://apps.apple.com/us/app/twotake-9-16-16-9-camera/id6802524670" target="_blank" rel="noopener" aria-label="Download TwoTake on the App Store">
-            <span class="apple-mark" aria-hidden="true">&#63743;</span>
-            <span><small>Download on the</small>App Store</span>
-          </a>
-          <a class="watch-link" href="#camera"><span class="play-dot" aria-hidden="true">↓</span> See how it works</a>
+    <section class="white-hero">
+      <div class="hero-copy">
+        <p class="eyebrow" data-reveal>TwoTake for iPhone</p>
+        <h1><span>One moment.</span><span class="accent-line">Both formats.</span></h1>
+        <p class="hero-lede" data-reveal data-delay="1">Capture the full 9:16 frame and a ready-to-share 16:9 crop at the same time. One tap. No second take.</p>
+        <div class="hero-actions" data-reveal data-delay="2">
+          <a class="primary-button" href="https://apps.apple.com/us/app/twotake-9-16-16-9-camera/id6802524670" target="_blank" rel="noopener">Download on the App Store</a>
+          <a class="text-link" href="#how">See how it works <span aria-hidden="true">↓</span></a>
         </div>
       </div>
-      <div class="hero-format-demo" aria-label="The same moment captured vertically and horizontally">
-        <figure class="format-frame format-horizontal">
-          <img src="assets/life-hero-v2.png" alt="The moment framed horizontally in 16 by 9">
-          <figcaption><b>16:9</b><span>HORIZONTAL</span></figcaption>
-        </figure>
-        <figure class="format-frame format-vertical">
-          <img src="assets/life-hero-v2.png" alt="The same moment framed vertically in 9 by 16">
-          <figcaption><b>9:16</b><span>VERTICAL</span></figcaption>
-        </figure>
+
+      <div class="product-hero" data-reveal="scale" data-delay="1">
+        <div class="soft-glow" aria-hidden="true"></div>
+        <div class="format-chip chip-portrait"><strong>9:16</strong><span>Full capture</span></div>
+        <div class="device-shell">
+          <img class="device-chrome" src="assets/twotake-ui.png" alt="The TwoTake camera interface previewing a full vertical frame and its horizontal crop">
+          <span class="device-photo-mask" aria-hidden="true"></span>
+          <span class="device-media device-media-portrait" aria-hidden="true"></span>
+          <span class="device-media device-media-landscape" aria-hidden="true"></span>
+          <span class="device-media-thumbnail" aria-hidden="true"></span>
+        </div>
+        <div class="format-chip chip-landscape"><strong>16:9</strong><span>Ready crop</span></div>
       </div>
+      <p class="hero-footnote">The 16:9 view is cropped from the same 9:16 capture — never a second camera angle.</p>
     </section>
 
-    <section class="moments-section" id="moments">
-      <div class="moments-sticky">
-        <div class="moments-intro content-shell">
-          <p class="dark-kicker" data-reveal>ONE MOMENT · EVERY SCREEN</p>
-          <h2 data-reveal="text"><span>Moments don’t wait.</span><span>Neither should you.</span></h2>
-          <p class="moments-lede" data-reveal data-delay="1">TwoTake keeps you inside the moment while vertical and horizontal are captured together.</p>
-        </div>
-
-        <div class="memory-gallery" aria-label="Everyday moments captured with TwoTake">
-          <figure class="memory-card birthday-card">
-            <img src="assets/life-birthday-v2.png" alt="A family celebrating a child's birthday by candlelight" loading="lazy">
-            <figcaption><span>01</span><strong>Make a wish.</strong><small>Video + photo, both formats.</small></figcaption>
-          </figure>
-          <div class="gallery-quote">
-            <span class="quote-mark">“</span>
-            <blockquote>Be in it.<br>TwoTake gets<br>the rest.</blockquote>
-            <p>No re-shooting. No cropping later. Just the memory as it happened.</p>
+    <section class="assembly-section" id="assembly" aria-label="How TwoTake brings two formats together">
+      <div class="assembly-sticky">
+        <div class="assembly-copy">
+          <div class="assembly-step is-current" data-assembly-step="0">
+            <p class="eyebrow">One source</p>
+            <h2>Start with the<br>whole moment.</h2>
+            <p>The full 9:16 capture stays exactly as you framed it.</p>
           </div>
-          <figure class="memory-card travel-card">
-            <img src="assets/life-travel-v2.png" alt="Friends laughing together on a coastal trip at sunrise" loading="lazy">
-            <figcaption><span>02</span><strong>Take the long way.</strong><small>Vertical + horizontal, together.</small></figcaption>
-          </figure>
-        </div>
-        <p class="story-scroll-cue" aria-hidden="true">SCROLL TO KEEP THE MOMENT MOVING ↓</p>
-      </div>
-    </section>
-
-    <section class="camera-section" id="camera">
-      <div class="camera-sticky">
-        <div class="camera-copy" data-reveal="left">
-          <p class="warm-kicker">THE TWO-ORIENTATION CAMERA</p>
-          <h2 data-reveal="text"><span>See both frames.</span><span><em>Capture both.</em></span></h2>
-          <p>Preview vertical 9:16 and horizontal 16:9 live. Tap once and TwoTake records both at the same time — upright, sharp, and ready to share.</p>
-          <ul class="camera-points">
-            <li><span>01</span><strong>Two videos from one take</strong></li>
-            <li><span>02</span><strong>Two photos from one tap</strong></li>
-            <li><span>03</span><strong>Photos even while recording</strong></li>
-          </ul>
-        </div>
-
-        <div class="camera-stage" data-reveal="scale" data-delay="1" aria-label="TwoTake camera interface">
-          <div class="ratio-label ratio-vertical"><b>9:16</b><span>SOCIAL</span></div>
-          <div class="phone-shell">
-            <div class="dynamic-island" aria-hidden="true"></div>
-            <img src="assets/both-frames.jpg" alt="TwoTake showing vertical and horizontal camera frames live at the same time" loading="lazy">
-            <span class="live-ui-label"><i></i> LIVE CAMERA UI</span>
+          <div class="assembly-step" data-assembly-step="1">
+            <p class="eyebrow">One smart crop</p>
+            <h2>Find the frame<br>inside the frame.</h2>
+            <p>TwoTake creates a ready 16:9 crop from that same capture.</p>
           </div>
-          <div class="ratio-label ratio-horizontal"><b>16:9</b><span>EVERYWHERE ELSE</span></div>
+          <div class="assembly-step" data-assembly-step="2">
+            <p class="eyebrow">TwoTake</p>
+            <h2>One take.<br>Both formats.</h2>
+            <p>Two files, saved together and ready wherever the moment goes.</p>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <section class="controls-section">
-      <div class="controls-photo" data-reveal="clip">
-        <img data-parallax="0.05" src="assets/life-hero-v2.png" alt="Friends sharing a captured moment together" loading="lazy">
-        <div class="controls-badge"><strong>AUTO</strong><span>Subject framing</span></div>
-      </div>
-      <div class="controls-copy" data-reveal>
-        <p class="dark-kicker">QUIETLY POWERFUL</p>
-        <h2 data-reveal="text"><span>Pro controls.</span><span>No production.</span></h2>
-        <p>Open the camera and live your life. When you want more control, it’s already there.</p>
-        <div class="spec-grid">
-          <div><strong>4K</strong><span>Beautiful detail</span></div>
-          <div><strong>60</strong><span>Frames per second</span></div>
-          <div><strong>AUTO</strong><span>Smart subject framing</span></div>
-          <div><strong>0.5×–2×</strong><span>Multiple lenses</span></div>
+        <div class="assembly-stage" aria-hidden="true">
+          <div class="assembly-aura"></div>
+          <div class="assembly-layer gold-layer"><img src="assets/frame-9x16-gold.png" alt=""></div>
+          <div class="assembly-layer silver-layer"><img src="assets/frame-16x9-silver.png" alt=""></div>
+          <div class="assembly-layer lens-layer"><img src="assets/lens-3d.png" alt=""></div>
+          <span class="assembly-rec"></span>
         </div>
+
+        <div class="assembly-meter" aria-hidden="true"><span></span></div>
       </div>
     </section>
 
-    <section class="privacy-story" id="privacy">
-      <div class="privacy-mark" data-reveal="scale" aria-hidden="true"><span>100%</span><small>ON DEVICE</small></div>
-      <div data-reveal data-delay="1">
-        <p class="dark-kicker">THE MEMORY IS YOURS</p>
-        <h2 data-reveal="text"><span>Nothing leaves</span><span>your phone.</span></h2>
-        <p>No account required. No analytics, advertising, or tracking. Your photos and videos are processed on your iPhone and saved straight to Photos.</p>
-        <a href="privacy.html">Read the Privacy Policy <span aria-hidden="true">→</span></a>
+    <section class="pain-scroll" id="how" aria-label="The moments TwoTake helps you keep">
+      <div class="pain-sticky">
+        <div class="pain-copy">
+          <p class="eyebrow">One moment. One chance.</p>
+          <h2>You don’t get a second take.<br><span>Now you don’t need one.</span></h2>
+        </div>
+
+        <div class="pain-window">
+          <div class="pain-track">
+            <article class="pain-panel pain-story-panel" data-pain-card>
+              <div class="pain-media pain-story-photo" aria-hidden="true">
+                <img src="assets/pain-pet-v1.jpg" alt="">
+              </div>
+              <div class="pain-panel-copy"><span>01</span><h3>Your dog won’t do that twice.</h3><p>One leap. One chance. Keep the whole moment before the ball hits the ground.</p></div>
+            </article>
+
+            <article class="pain-panel pain-story-panel pain-story-panel-reverse" data-pain-card>
+              <div class="pain-media pain-story-photo" aria-hidden="true">
+                <img src="assets/pain-reaction-v1.jpg" alt="">
+              </div>
+              <div class="pain-panel-copy"><span>02</span><h3>Real reactions don’t happen twice.</h3><p>The first laugh is the real one. You shouldn’t have to restage it for another frame.</p></div>
+            </article>
+
+            <article class="pain-panel pain-story-panel pain-panel-solution" data-pain-card>
+              <div class="pain-media pain-format-story" aria-hidden="true">
+                <figure class="format-story-frame format-story-portrait">
+                  <img src="assets/pain-both-formats-v1.jpg" alt="">
+                  <figcaption>9:16 <span>Full capture</span></figcaption>
+                </figure>
+                <figure class="format-story-frame format-story-landscape">
+                  <img src="assets/pain-both-formats-v1.jpg" alt="">
+                  <figcaption>16:9 <span>Ready crop</span></figcaption>
+                </figure>
+              </div>
+              <div class="pain-panel-copy"><span>TwoTake</span><h3>One take. Both formats.</h3><p>The full 9:16 capture and its 16:9 crop save together—ready for vertical feeds and widescreen.</p></div>
+            </article>
+          </div>
+        </div>
+
+        <div class="pain-progress" aria-hidden="true"><span></span></div>
       </div>
     </section>
 
-    <section class="life-cta">
-      <img data-parallax="0.08" src="assets/life-travel-v2.png" alt="Friends capturing a happy coastal travel moment" loading="lazy">
-      <div class="cta-shade"></div>
-      <div class="life-cta-copy" data-reveal="left">
-        <img class="cta-icon" src="assets/app-icon.png" alt="TwoTake app icon" width="92" height="92" loading="lazy">
-        <p class="warm-kicker">DON’T MISS IT CHOOSING A FRAME</p>
-        <h2 data-reveal="text"><span>Shoot once.</span><span><em>Remember everything.</em></span></h2>
-        <a class="app-store-button" href="https://apps.apple.com/us/app/twotake-9-16-16-9-camera/id6802524670" target="_blank" rel="noopener" aria-label="Download TwoTake on the App Store">
-          <span class="apple-mark" aria-hidden="true">&#63743;</span>
-          <span><small>Download on the</small>App Store</span>
-        </a>
+    <section class="feature-section" id="features">
+      <div class="section-heading">
+        <p class="eyebrow" data-reveal>Quietly powerful</p>
+        <h2 data-reveal="text"><span>Everything you need.</span><span>Nothing in the way.</span></h2>
       </div>
+
+      <div class="feature-grid">
+        <article class="feature-card feature-card-wide" data-reveal>
+          <div>
+            <span class="feature-number">01</span>
+            <h3>Photos and video.<br>Both formats.</h3>
+            <p>Press once. TwoTake saves the full vertical capture and its horizontal crop directly to Photos.</p>
+          </div>
+          <div class="logo-constellation" data-logo-stage aria-hidden="true">
+            <div class="logo-stack-aura"></div>
+            <div class="logo-stack-scene">
+              <span class="logo-stack-tile" data-logo-node data-x="-226" data-y="-96" data-r="-28" data-rx="18" data-ry="-20" data-s=".48" data-z="-72"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <span class="logo-stack-tile" data-logo-node data-x="-134" data-y="-174" data-r="19" data-rx="-15" data-ry="12" data-s=".38" data-z="-38"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <span class="logo-stack-tile" data-logo-node data-x="18" data-y="-151" data-r="-13" data-rx="22" data-ry="8" data-s=".3" data-z="-18"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <span class="logo-stack-tile" data-logo-node data-x="166" data-y="-144" data-r="31" data-rx="-18" data-ry="-14" data-s=".44" data-z="-46"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <span class="logo-stack-tile" data-logo-node data-x="242" data-y="-54" data-r="-18" data-rx="14" data-ry="21" data-s=".34" data-z="-62"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <span class="logo-stack-tile" data-logo-node data-x="-252" data-y="28" data-r="11" data-rx="-21" data-ry="16" data-s=".35" data-z="-44"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <span class="logo-stack-tile" data-logo-node data-x="224" data-y="38" data-r="-26" data-rx="20" data-ry="-12" data-s=".51" data-z="-34"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <span class="logo-stack-tile" data-logo-node data-x="-192" data-y="132" data-r="27" data-rx="10" data-ry="24" data-s=".43" data-z="-28"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <span class="logo-stack-tile" data-logo-node data-x="-67" data-y="184" data-r="-21" data-rx="-19" data-ry="-10" data-s=".33" data-z="-54"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <span class="logo-stack-tile" data-logo-node data-x="112" data-y="157" data-r="34" data-rx="17" data-ry="13" data-s=".46" data-z="-22"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <span class="logo-stack-tile" data-logo-node data-x="246" data-y="126" data-r="8" data-rx="-22" data-ry="18" data-s=".29" data-z="-66"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <span class="logo-stack-tile" data-logo-node data-x="-276" data-y="-28" data-r="-7" data-rx="16" data-ry="-25" data-s=".27" data-z="-88"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <span class="logo-stack-tile" data-logo-node data-x="78" data-y="-206" data-r="24" data-rx="-12" data-ry="19" data-s=".26" data-z="-70"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <span class="logo-stack-tile" data-logo-node data-x="181" data-y="88" data-r="-9" data-rx="24" data-ry="9" data-s=".25" data-z="-18"><img src="assets/app-icon-3d-v1.png" alt=""></span>
+              <div class="logo-stack-core"><img src="assets/app-icon-3d-v1.png" alt=""></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature-card" data-reveal data-delay="1">
+          <span class="feature-number">02</span>
+          <div class="dual-preview-mark" aria-hidden="true">
+            <span class="dual-preview-portrait"><i>9:16</i></span>
+            <span class="dual-preview-landscape"><i>16:9</i></span>
+            <b><i></i> LIVE</b>
+          </div>
+          <h3>See both before you shoot.</h3>
+          <p>Preview the full 9:16 frame and its 16:9 crop together, live in the camera.</p>
+        </article>
+
+        <article class="feature-card" data-reveal data-delay="2">
+          <span class="feature-number">03</span>
+          <div class="privacy-glyph" aria-hidden="true">✓</div>
+          <h3>Yours stays yours.</h3>
+          <p>No account. No tracking. Your photos and videos never leave your iPhone.</p>
+          <a class="text-link" href="privacy.html">Read our privacy policy <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <img class="final-icon" src="assets/app-icon.png" alt="TwoTake app icon" width="116" height="116" loading="lazy" data-reveal="scale">
+      <p class="eyebrow" data-reveal>TwoTake for iPhone</p>
+      <h2 data-reveal="text"><span>Stay in the moment.</span><span>We’ll keep both frames.</span></h2>
+      <a class="primary-button" href="https://apps.apple.com/us/app/twotake-9-16-16-9-camera/id6802524670" target="_blank" rel="noopener" data-reveal>Download on the App Store</a>
+      <small>Free · iOS 17 or later · No account required</small>
     </section>
   </main>
 
-  <footer class="site-footer site-footer-light content-shell">
-    <div class="footer-brand"><img src="assets/app-icon.png" alt="" width="34" height="34"><strong>TwoTake</strong></div>
-    <p>© 2026 TwoTake. Life doesn’t happen twice.</p>
-    <div class="footer-links"><a href="privacy.html">Privacy</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms</a><a href="mailto:hello@twotake.app">Contact</a></div>
+  <footer class="site-footer">
+    <div class="footer-shell content-shell">
+      <div class="footer-lead">
+        <div>
+          <div class="footer-brand"><img src="assets/app-icon.png" alt="" width="42" height="42"><strong>TwoTake</strong></div>
+          <p class="footer-tagline">Follow the moments we’re keeping.</p>
+        </div>
+      </div>
+
+      <div class="social-links" aria-label="TwoTake on social media">
+        <a href="https://www.instagram.com/twotake.app/" target="_blank" rel="noopener" aria-label="TwoTake on Instagram" data-label="Instagram"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"></rect><circle cx="12" cy="12" r="4.25"></circle><circle class="icon-fill" cx="17.4" cy="6.6" r="1"></circle></svg></a>
+        <a href="https://www.tiktok.com/@twotake.ios" target="_blank" rel="noopener" aria-label="TwoTake on TikTok" data-label="TikTok"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5v10.7a4.4 4.4 0 1 1-3.7-4.35"></path><path d="M14 3.5c.65 2.65 2.35 4.2 5 4.45"></path></svg></a>
+        <a href="https://www.youtube.com/@TwoTakeApp/shorts" target="_blank" rel="noopener" aria-label="TwoTake on YouTube" data-label="YouTube"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"></rect><path class="icon-fill" d="M10 9l5 3-5 3z"></path></svg></a>
+        <a href="https://www.facebook.com/twotake.ios" target="_blank" rel="noopener" aria-label="TwoTake on Facebook" data-label="Facebook"><svg class="social-icon icon-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3.1 0-5 1.9-5 5v3H6v4h3v5h4v-5h3.5l.5-4h-4V9c0-.7.3-1 1-1z"></path></svg></a>
+        <a href="https://x.com/Auserfromwork?s=20" target="_blank" rel="noopener" aria-label="TwoTake on X" data-label="X"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l14 16"></path><path d="M19 4L5 20"></path></svg></a>
+      </div>
+
+      <div class="footer-meta">
+        <p>© 2026 TwoTake</p>
+        <div class="footer-links"><a href="privacy.html">Privacy</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms</a><a href="mailto:hello@twotake.app">Contact</a></div>
+      </div>
+    </div>
   </footer>
   <script src="motion.js" defer></script>
 </body>
