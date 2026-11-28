@@ -1,0 +1,92 @@
+import { q } from './db.js';
+
+const VERSION = 1;
+
+const STATEMENTS = [
+  `create table if not exists settings (key text primary key, value jsonb not null)`,
+  `create table if not exists creators (
+     id serial primary key,
+     handle text unique not null,
+     code text unique not null,
+     name text not null,
+     email text not null,
+     channel text,
+     niche text,
+     paypal text,
+     status text not null default 'pending',
+     token_hash text unique not null,
+     ip_hash text,
+     created_at timestamptz not null default now()
+   )`,
+  `create table if not exists clicks (
+     id bigserial primary key,
+     creator_id int not null references creators(id),
+     ts timestamptz not null default now(),
+     day date not null default current_date,
+     ip_hash text,
+     is_bot boolean not null default false,
+     ua text
+   )`,
+  `create index if not exists clicks_creator_day on clicks (creator_id, day)`,
+  `create table if not exists downloads_daily (
+     creator_id int not null references creators(id),
+     day date not null,
+     count int not null,
+     primary key (creator_id, day)
+   )`,
+  `create table if not exists attributions (
+     original_transaction_id text primary key,
+     creator_id int not null references creators(id),
+     created_at timestamptz not null default now()
+   )`,
+  `create table if not exists payouts (
+     id serial primary key,
+     creator_id int not null references creators(id),
+     amount_usd numeric(10,2) not null,
+     paid_at timestamptz not null default now(),
+     note text
+   )`,
+  `create table if not exists conversions (
+     id bigserial primary key,
+     creator_id int not null references creators(id),
+     transaction_id text unique not null,
+     original_transaction_id text not null,
+     product_id text not null,
+     plan text not null,
+     purchased_at timestamptz not null,
+     price_milli bigint,
+     currency text,
+     base_usd numeric(10,2) not null default 0,
+     commission_usd numeric(10,2) not null default 0,
+     environment text not null default 'Production',
+     status text not null default 'ok',
+     payout_id int references payouts(id),
+     created_at timestamptz not null default now()
+   )`,
+  `create index if not exists conversions_creator on conversions (creator_id, purchased_at)`,
+  `create index if not exists conversions_original on conversions (original_transaction_id)`,
+  `create table if not exists sync_log (
+     id serial primary key,
+     ts timestamptz not null default now(),
+     kind text not null,
+     ok boolean not null,
+     detail text
+   )`,
+];
+
+/** Creates the tables on first use. Cheap to call: one query when already set up. */
+export async function migrate() {
+  try {
+    const rows = await q(`select value from settings where key = 'schema_version'`);
+    if (rows[0] && Number(rows[0].value) >= VERSION) return false;
+  } catch {
+    // settings table does not exist yet
+  }
+  for (const s of STATEMENTS) await q(s);
+  await q(
+    `insert into settings (key, value) values ('schema_version', $1::jsonb)
+     on conflict (key) do update set value = excluded.value`,
+    [JSON.stringify(VERSION)]
+  );
+  return true;
+}

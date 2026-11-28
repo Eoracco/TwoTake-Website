@@ -1,0 +1,128 @@
+// End-to-end check of the partner program against an in-memory database.
+import assert from 'node:assert/strict';
+import { start } from './dev.mjs';
+import { parseDownloads } from '../api/_lib/asc.js';
+
+const { server, db, signJWS, url } = await start(4199);
+const j = async (path, init = {}) => {
+  const res = await fetch(url + path, { redirect: 'manual', ...init, headers: { 'Content-Type': 'application/json', ...(init.headers || {}) } });
+  const text = await res.text();
+  let body; try { body = JSON.parse(text); } catch { body = text; }
+  return { status: res.status, body, headers: res.headers };
+};
+const admin = (body) => j('/api/admin', { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer dev-password' }, body: body && JSON.stringify(body) });
+const ok = name => console.log('  ok  ' + name);
+const NOW = Date.now(), DAY = 864e5;
+let n = 1000;
+const tx = (over = {}) => ({
+  bundleId: 'com.eoracco.twotake', environment: 'Production', productId: 'com.eoracco.twotake.pro.yearly',
+  transactionId: String(++n), originalTransactionId: String(n), purchaseDate: NOW, originalPurchaseDate: NOW,
+  price: 29990, currency: 'USD', signedDate: NOW, ...over,
+});
+
+// --- admin sets things up
+assert.equal((await j('/api/admin')).status, 401); ok('admin needs the password');
+let a = await admin(); assert.equal(a.status, 200); assert.deepEqual(a.body.partners, []); ok('first admin load creates the tables');
+
+// --- apply
+let r = await j('/api/apply'); assert.equal(r.body.plans[0].pct, 40); assert.equal(r.body.plans[0].example, null); ok('public terms show percentages before prices are set');
+r = await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'Maya Lin', email: 'maya@example.com', handle: 'Maya.Films!', channel: 'youtube.com/@mayafilms' }) });
+assert.equal(r.status, 201); assert.equal(r.body.handle, 'mayafilms'); assert.equal(r.body.code, 'MAYAFILMS');
+const token = r.body.dashboard.split('#')[1]; assert.ok(token.length > 30); ok('apply returns link, code and private dashboard link');
+assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'X', email: 'x@example.com', handle: 'mayafilms' }) })).status, 409); ok('duplicate handle is refused');
+assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'X', email: 'nope', handle: 'someone' }) })).status, 400); ok('bad email is refused');
+await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'Diego', email: 'd@example.com', handle: 'diego' }) });
+
+// --- clicks
+const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) Safari/605';
+r = await j('/@mayafilms', { headers: { 'User-Agent': UA, 'X-Forwarded-For': '1.1.1.1' } });
+assert.equal(r.status, 302); assert.match(r.headers.get('location'), /id6802524670\?ct=mayafilms&mt=8$/); ok('link redirects to the App Store with the campaign token');
+await j('/@mayafilms', { headers: { 'User-Agent': UA, 'X-Forwarded-For': '1.1.1.1' } });           // same visitor again
+await j('/@mayafilms', { headers: { 'User-Agent': UA, 'X-Forwarded-For': '2.2.2.2' } });           // new visitor
+await j('/@mayafilms', { headers: { 'User-Agent': 'facebookexternalhit/1.1', 'X-Forwarded-For': '3.3.3.3' } }); // link preview bot
+r = await j('/@nobody', { headers: { 'User-Agent': UA } });
+assert.equal(r.headers.get('location'), 'https://apps.apple.com/app/apple-store/id6802524670'); ok('unknown handle still opens the App Store');
+const me = (days = 30) => j(`/api/me?days=${days}`, { headers: { Authorization: `Bearer ${token}` } });
+r = await me(); assert.equal(r.status, 200); assert.equal(r.body.totals.clicks, 2); assert.equal(r.body.series.length, 30); ok('repeat clicks and bots are not counted');
+assert.equal((await j('/api/me', { headers: { Authorization: 'Bearer wrong' } })).status, 401); ok('dashboard needs the private token');
+
+// --- purchases
+r = await j('/api/purchase?code=mayafilms'); assert.deepEqual(r.body, { valid: true, name: 'Maya Lin' });
+r = await j('/api/purchase?code=zzz'); assert.equal(r.body.valid, false); ok('app can check a creator code');
+const buy = (code, t) => j('/api/purchase', { method: 'POST', body: JSON.stringify({ code, jws: typeof t === 'string' ? t : signJWS(t) }) });
+
+const yearly = tx();
+r = await buy('MAYAFILMS', yearly); assert.equal(r.status, 200); assert.equal(r.body.status, 'ok');
+r = await me(); assert.equal(r.body.totals.customers, 1); assert.equal(r.body.totals.earned, 10.2); assert.equal(r.body.balance.pending, 10.2); assert.equal(r.body.balance.ready, 0);
+ok('yearly purchase: 40% of $29.99 after Apple\'s 15% = $10.20, held for 30 days');
+r = await buy('MAYAFILMS', yearly); r = await me(); assert.equal(r.body.totals.earned, 10.2); ok('the same purchase sent twice counts once');
+r = await buy('DIEGO', yearly); assert.equal(r.body.credited, false); ok('a second creator cannot claim the same purchase');
+
+const good = signJWS(tx()), mid = good.length - 40; // change one character in the middle of the signature
+const forged = good.slice(0, mid) + (good[mid] === 'A' ? 'B' : 'A') + good.slice(mid + 1);
+assert.equal((await buy('MAYAFILMS', forged)).status, 422);
+const swapped = signJWS(tx()).split('.'); swapped[1] = Buffer.from(JSON.stringify(tx({ price: 999990 }))).toString('base64url');
+assert.equal((await buy('MAYAFILMS', swapped.join('.'))).status, 422); ok('forged or edited transactions are rejected');
+const testRoot = globalThis.__TT_JWS_TEST__.rootFingerprint;
+delete globalThis.__TT_JWS_TEST__.rootFingerprint; // now only Apple's real root is accepted
+assert.equal((await buy('MAYAFILMS', tx())).status, 422); ok('a chain that does not end at Apple\'s root is rejected');
+globalThis.__TT_JWS_TEST__.rootFingerprint = testRoot;
+
+assert.equal((await buy('MAYAFILMS', tx({ bundleId: 'com.other.app' }))).status, 422);
+assert.equal((await buy('MAYAFILMS', tx({ originalPurchaseDate: NOW - 10 * DAY, purchaseDate: NOW - 10 * DAY }))).status, 422); ok('other apps and old purchases are rejected');
+r = await buy('MAYAFILMS', tx({ environment: 'Sandbox' })); assert.equal(r.body.status, 'test');
+r = await buy('MAYAFILMS', tx({ productId: 'com.eoracco.twotake.pro.monthly', price: 0, offerDiscountType: 'FREE_TRIAL' })); assert.equal(r.body.status, 'trial');
+r = await me(); assert.equal(r.body.totals.earned, 10.2); assert.equal(r.body.totals.customers, 2); ok('sandbox and free-trial purchases earn nothing yet');
+r = await buy('MAYAFILMS', tx({ productId: 'com.eoracco.twotake.pro.lifetime', price: 1500000, currency: 'TWD' })); assert.equal(r.body.status, 'review'); ok('non-USD purchase waits for a list price');
+
+// --- renewals and refunds via Apple's server notifications
+const notify = (type, t) => j('/api/apple-notify', { method: 'POST', body: JSON.stringify({ signedPayload: signJWS({ notificationType: type, signedDate: NOW, data: { bundleId: 'com.eoracco.twotake', signedTransactionInfo: signJWS(t) } }) }) });
+const monthly = tx({ productId: 'com.eoracco.twotake.pro.monthly', price: 4990 });
+await buy('MAYAFILMS', monthly);
+for (let i = 0; i < 13; i++) await notify('DID_RENEW', tx({ productId: 'com.eoracco.twotake.pro.monthly', price: 4990, originalTransactionId: monthly.originalTransactionId }));
+let rows = (await db.query(`select status, count(*)::int n from conversions where original_transaction_id = $1 group by status`, [monthly.originalTransactionId])).rows;
+assert.deepEqual(Object.fromEntries(rows.map(x => [x.status, x.n])), { ok: 12, none: 2 }); ok('monthly plan earns for 12 paid months, then stops');
+assert.equal((await notify('DID_RENEW', tx())).body.skipped, true); ok('renewals from non-creator customers are ignored');
+assert.equal((await j('/api/apple-notify', { method: 'POST', body: JSON.stringify({ signedPayload: 'a.b.c' }) })).status, 422); ok('unsigned notifications are rejected');
+
+await notify('REFUND', yearly);
+r = await me(); assert.equal(r.body.conversions.find(c => c.plan === 'yearly').status, 'refunded'); ok('refund before payout removes the earning');
+
+// --- settings: list prices unlock the waiting purchase
+a = await admin({ action: 'settings', values: { price_yearly: 29.99, price_lifetime: 49.99, price_monthly: 4.99, min_payout: 25, yearly_pct: 150, bogus: 1 } });
+assert.equal(a.body.settings.yearly_pct, 100); assert.equal(a.body.settings.bogus, undefined);
+a = await admin({ action: 'settings', values: { yearly_pct: 40 } });
+rows = (await db.query(`select status, commission_usd::float8 c from conversions where plan = 'lifetime'`)).rows;
+assert.deepEqual(rows, [{ status: 'ok', c: 10.62 }]); ok('setting list prices works out the waiting purchase ($49.99 lifetime at 25% = $10.62)');
+r = await j('/api/apply'); assert.equal(r.body.plans.find(p => p.plan === 'yearly').example, 10.2); ok('apply page shows dollar examples once prices are set');
+
+// --- payouts
+a = await admin({ action: 'markPaid', handle: 'mayafilms' }); assert.equal(a.status, 409); ok('nothing can be paid inside the 30-day hold');
+await db.query(`update conversions set purchased_at = purchased_at - interval '31 days'`);
+a = await admin(); const maya = a.body.partners.find(p => p.handle === 'mayafilms');
+assert.equal(maya.due.toFixed(2), '31.02'); ok(`after the hold, $${maya.due.toFixed(2)} is due (12 months at $1.70 plus $10.62)`);
+a = await admin({ action: 'markPaid', handle: 'mayafilms', note: 'PayPal' }); assert.equal(a.body.paid, maya.due);
+r = await me(90); assert.equal(r.body.balance.ready, 0); assert.equal(r.body.balance.paid, maya.due); assert.equal(r.body.payouts.length, 1); ok('mark paid moves the money to "paid" and empties "ready"');
+assert.equal((await admin({ action: 'markPaid', handle: 'mayafilms' })).status, 409); ok('cannot pay the same earnings twice');
+
+// refund after payout becomes a deduction from the next payout
+const lifeId = (await db.query(`select transaction_id t from conversions where plan = 'lifetime'`)).rows[0].t;
+await notify('REFUND', tx({ transactionId: lifeId, originalTransactionId: lifeId, productId: 'com.eoracco.twotake.pro.lifetime' }));
+rows = (await db.query(`select commission_usd::float8 c from conversions where transaction_id = $1`, [lifeId + ':refund'])).rows;
+assert.deepEqual(rows, [{ c: -10.62 }]); ok('refund after payout is deducted from the next payout');
+
+// --- partner management
+a = await admin({ action: 'approve', handle: 'diego' }); assert.equal(a.body.partners.find(p => p.handle === 'diego').status, 'active');
+a = await admin({ action: 'pause', handle: 'diego' }); assert.equal((await j('/api/purchase?code=diego')).body.valid, false); ok('approve and pause work; a paused code stops earning');
+a = await admin({ action: 'newLink', handle: 'mayafilms' }); assert.match(a.body.dashboard, /dashboard#/);
+assert.equal((await me()).status, 401); ok('a new dashboard link retires the old one');
+
+// --- Apple downloads report parsing
+const tsv = 'Date\tApp Name\tDownload Type\tCampaign\tCounts\n2026-11-20\tTwoTake\tFirst-time download\tMayaFilms\t7\n2026-11-20\tTwoTake\tRedownload\tMayaFilms\t3\n2026-11-20\tTwoTake\tFirst-time download\t\t40\n2026-11-20\tTwoTake\tFirst-time download\tmayafilms\t2\n';
+assert.deepEqual(parseDownloads(tsv), { '2026-11-20|mayafilms': 9 }); ok('downloads report: first-time downloads summed per campaign');
+assert.equal((await j('/api/cron-apple')).status, 401);
+r = await j('/api/cron-apple', { headers: { Authorization: 'Bearer dev-cron' } }); assert.equal(r.body.ok, false); ok('daily sync is locked and reports a missing Apple key');
+
+console.log('\nAll checks passed.');
+server.close();
+process.exit(0);

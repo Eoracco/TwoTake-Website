@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Partners 管理后台 · TwoTake</title>
+  <link rel="icon" href="/assets/app-icon.png">
+  <link rel="stylesheet" href="/partners/partners.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/"><img src="/assets/app-icon.png" alt="">TwoTake <small>Partners 管理后台</small></a>
+  <nav><a href="/partners">申请页</a><a href="#" id="logout" hidden>退出</a></nav>
+</div></header>
+
+<main class="wrap">
+  <section class="panel pad gate" id="gate" hidden>
+    <h2>管理员登录</h2>
+    <p class="muted" style="margin:0" id="gateMsg">输入你在 Vercel 环境变量里设置的 ADMIN_PASSWORD。</p>
+    <form id="loginForm" style="display:grid;gap:12px"><input id="pw" type="password" autocomplete="current-password" aria-label="管理员密码"><button class="btn primary" type="submit">进入</button></form>
+  </section>
+
+  <section id="admin" class="stack" hidden>
+    <div class="dhead" style="margin-bottom:0"><div><p class="muted" style="margin:0 0 4px">只有你能看到这个页面</p><h1 class="sm">合作网红总览</h1></div><span class="note">数据为最近 30 天</span></div>
+
+    <div class="panel pad" id="setup" hidden>
+      <div class="toolbar"><h2>还没完成的设置</h2><span class="note">做完的项目会自动从这里消失</span></div>
+      <ul class="todo" id="todo"></ul>
+    </div>
+
+    <div class="tiles five" style="margin-bottom:0">
+      <div class="panel tile"><span class="k">合作中</span><span class="v num" id="aActive">–</span></div>
+      <div class="panel tile"><span class="k">链接点击</span><span class="v num" id="aClicks">–</span></div>
+      <div class="panel tile"><span class="k">下载量</span><span class="v num" id="aDl">–</span></div>
+      <div class="panel tile"><span class="k">Pro 收入</span><span class="v num" id="aRev">–</span></div>
+      <div class="panel tile"><span class="k">现在可以打款</span><span class="v num money" id="aOwe">–</span></div>
+    </div>
+
+    <div class="panel pad">
+      <div class="toolbar"><h2>网红</h2><span class="note" id="syncNote"></span></div>
+      <div class="tbl"><table><thead><tr><th>网红</th><th>状态</th><th class="r">点击</th><th class="r">下载</th><th class="r">Pro 用户</th><th class="r">收入</th><th class="r">佣金</th><th></th></tr></thead><tbody id="partnerRows"></tbody></table></div>
+      <div id="newLink" hidden style="margin-top:14px"><label id="newLinkFor"></label><div class="copyrow"><code id="newLinkUrl"></code><button class="btn ghost small" data-copy="#newLinkUrl" data-done="已复制">复制</button></div><p class="note" style="margin:6px 0 0">把这条链接发给对方。旧链接已经失效。</p></div>
+    </div>
+
+    <div class="two">
+      <div class="panel pad">
+        <div class="toolbar"><h2>待打款</h2><button class="btn ghost small" id="copyCsv">复制为 CSV</button></div>
+        <div class="tbl"><table><thead><tr><th>网红</th><th>PayPal</th><th class="r">金额</th><th></th></tr></thead><tbody id="payRows"></tbody></table></div>
+        <p class="note" style="margin:12px 0 0">钱由你自己在 PayPal 里付。付完点「标记已付」，对方的后台就会显示这笔打款。</p>
+      </div>
+      <div class="panel pad">
+        <h2 style="margin-bottom:14px">分成设置</h2>
+        <form id="settingsForm" class="settings">
+          <div class="f"><label for="s_yearly_pct">年付分成 %</label><input id="s_yearly_pct" name="yearly_pct" type="number" min="0" max="100" step="any"></div>
+          <div class="f"><label for="s_lifetime_pct">终身版分成 %</label><input id="s_lifetime_pct" name="lifetime_pct" type="number" min="0" max="100" step="any"></div>
+          <div class="f"><label for="s_monthly_pct">月付分成 %</label><input id="s_monthly_pct" name="monthly_pct" type="number" min="0" max="100" step="any"></div>
+          <div class="f"><label for="s_monthly_months">月付算几个月</label><input id="s_monthly_months" name="monthly_months" type="number" min="1" max="60"></div>
+          <div class="f"><label for="s_price_yearly">年付美区价格 $</label><input id="s_price_yearly" name="price_yearly" type="number" min="0" step="0.01" placeholder="未填"></div>
+          <div class="f"><label for="s_price_lifetime">终身版美区价格 $</label><input id="s_price_lifetime" name="price_lifetime" type="number" min="0" step="0.01" placeholder="未填"></div>
+          <div class="f"><label for="s_price_monthly">月付美区价格 $</label><input id="s_price_monthly" name="price_monthly" type="number" min="0" step="0.01" placeholder="未填"></div>
+          <div class="f"><label for="s_apple_fee_pct">苹果抽成 %</label><input id="s_apple_fee_pct" name="apple_fee_pct" type="number" min="0" max="100" step="any"></div>
+          <div class="f"><label for="s_hold_days">等待天数（防退款）</label><input id="s_hold_days" name="hold_days" type="number" min="0" max="120"></div>
+          <div class="f"><label for="s_min_payout">最低打款额 $</label><input id="s_min_payout" name="min_payout" type="number" min="0" step="any"></div>
+          <div class="f" style="grid-column:1/-1"><label for="s_viewer_perk">观众用码的福利（英文，显示给网红）</label><input id="s_viewer_perk" name="viewer_perk" maxlength="80" placeholder="例如 1 month of Pro free；没有就留空"></div>
+          <div style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit">保存设置</button><span class="note">佣金 = 美区价格 × (1 − 苹果抽成) × 分成。只影响之后的新订单。</span></div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/partners/partners.js"></script>
+<script>
+(() => {
+  const { $, $$, money, esc, api, toast, copy } = TT;
+  const KEY = 'tt_admin_pw';
+  let pw = '', data = null;
+  const store = {
+    get() { try { return sessionStorage.getItem(KEY) || ''; } catch { return ''; } },
+    set(v) { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch { /* ignore */ } },
+  };
+  const STATUS = { active: ['good', '合作中'], pending: ['warn', '待审核'], paused: ['bad', '已暂停'] };
+  const ERR = { 'Wrong password.': '密码不对。', 'Set ADMIN_PASSWORD in Vercel, then redeploy.': '还没设置管理员密码：在 Vercel 的环境变量里加 ADMIN_PASSWORD，然后重新部署。', 'Nothing has cleared for this partner yet.': '这位网红还没有过了等待期的佣金。' };
+  const zh = m => ERR[m] || m;
+
+  function gate(msg) {
+    $('#admin').hidden = true; $('#gate').hidden = false; $('#logout').hidden = true;
+    if (msg) $('#gateMsg').textContent = msg;
+    $('#pw').focus();
+  }
+  $('#loginForm').addEventListener('submit', e => { e.preventDefault(); pw = $('#pw').value; load(); });
+  $('#logout').addEventListener('click', e => { e.preventDefault(); store.set(''); pw = ''; $('#pw').value = ''; gate('已退出。'); });
+
+  async function call(body) {
+    try { data = await api('/api/admin', { token: pw, body }); render(); return data; }
+    catch (e) {
+      if (e.status === 401 || e.status === 503) { store.set(''); gate(zh(e.message)); } else toast(zh(e.message));
+      return null;
+    }
+  }
+  async function load() { if (await call()) { store.set(pw); $('#gate').hidden = true; $('#admin').hidden = false; $('#logout').hidden = false; } }
+
+  function render() {
+    const d = data, s = d.settings, ps = d.partners, site = d.site;
+    // setup checklist
+    const todo = [];
+    if (!d.setup.prices) todo.push(['填上 Pro 的美区价格', '在下面「分成设置」里填年付、终身版、月付的美元价格。没填之前，非美元订单的佣金算不出来，申请页也只显示百分比。']);
+    if (!d.setup.provider_token) todo.push(['加上 <code>APPLE_PROVIDER_TOKEN</code>，下载量才能算到每个网红头上', 'App Store Connect → 分析 → 营销活动 → 生成营销活动链接，把链接里 <code>pt=</code> 后面那串数字填到 Vercel 环境变量。']);
+    if (!d.setup.app_store_connect_key) todo.push(['加上 App Store Connect API 密钥，才能每天自动拉下载数据', 'App Store Connect → 用户和访问 → 集成 → App Store Connect API，生成一把密钥（需要管理员权限），把 <code>ASC_KEY_ID</code>、<code>ASC_ISSUER_ID</code>、<code>ASC_PRIVATE_KEY</code>（.p8 文件的全部内容）填到 Vercel 环境变量。']);
+    if (!d.setup.cron_secret) todo.push(['加上 <code>CRON_SECRET</code>', '在 Vercel 环境变量里填任意一串随机字符。每天的自动同步靠它验证身份。']);
+    todo.push(['在苹果后台打开服务器通知（只需做一次）', `App Store Connect → 你的 App → App 信息 → App Store 服务器通知，正式环境的地址填 <code>https://${esc(site)}/api/apple-notify</code>，版本选 Version 2。这样续订和退款会自动记账。做完后这条提醒可以忽略。`]);
+    $('#setup').hidden = false;
+    $('#todo').innerHTML = todo.map(([what, how]) => `<li><span class="pill warn">待办</span><span><span class="what">${what}</span><span class="how">${how}</span></span></li>`).join('');
+
+    // tiles
+    const sum = k => ps.reduce((a, p) => a + p[k], 0);
+    const payable = ps.filter(p => p.status === 'active' && p.due >= s.min_payout && p.due > 0);
+    $('#aActive').textContent = ps.filter(p => p.status === 'active').length;
+    $('#aClicks').textContent = sum('clicks').toLocaleString('en-US');
+    $('#aDl').textContent = sum('downloads').toLocaleString('en-US');
+    $('#aRev').textContent = money(sum('revenue'));
+    $('#aOwe').textContent = money(payable.reduce((a, p) => a + p.due, 0));
+    $('#syncNote').textContent = d.last_sync ? `下载数据上次同步：${d.last_sync.at} UTC · ${d.last_sync.ok ? '成功' : '失败：' + d.last_sync.detail}` : '下载数据还没同步过';
+
+    // partners
+    $('#partnerRows').innerHTML = ps.map(p => {
+      const [cls, label] = STATUS[p.status] || ['gray', p.status];
+      const main = p.status === 'pending' ? ['approve', '通过', 'primary'] : p.status === 'paused' ? ['resume', '恢复', 'ghost'] : ['pause', '暂停', 'ghost'];
+      return `<tr>
+        <td><div class="who"><b>${esc(p.name)}</b><span class="note">@${esc(p.handle)} · ${esc(p.email)}${p.channel ? ' · ' + esc(p.channel) : ''}</span></div></td>
+        <td><span class="pill ${cls}">${label}</span>${p.needs_price ? ' <span class="pill gray" title="有订单在等美区价格">待定价 ' + p.needs_price + '</span>' : ''}</td>
+        <td class="r num">${p.clicks.toLocaleString('en-US')}</td><td class="r num">${p.downloads}</td><td class="r num">${p.customers}</td>
+        <td class="r num">${money(p.revenue)}</td><td class="r num money" style="font-weight:600">${money(p.commission)}</td>
+        <td class="acts"><button class="btn ${main[2]} small" data-act="${main[0]}" data-h="${esc(p.handle)}">${main[1]}</button><button class="btn ghost small" data-act="newLink" data-h="${esc(p.handle)}" data-n="${esc(p.name)}">重发后台链接</button></td></tr>`;
+    }).join('') || '<tr><td colspan="8" class="muted">还没有人申请。把申请页的地址发给网红：' + esc(site) + '/partners</td></tr>';
+
+    // payouts
+    const owed = ps.filter(p => p.due > 0);
+    $('#payRows').innerHTML = owed.map(p => {
+      const why = p.status !== 'active' ? `<span class="pill ${p.status === 'pending' ? 'warn' : 'bad'}">${p.status === 'pending' ? '先通过审核' : '已暂停'}</span>`
+        : p.due < s.min_payout ? '<span class="pill gray">未到最低额，累计到下次</span>'
+        : `<button class="btn primary small" data-act="markPaid" data-h="${esc(p.handle)}" data-amt="${money(p.due)}" data-n="${esc(p.name)}">标记已付</button>`;
+      return `<tr><td><b>${esc(p.name)}</b></td><td class="note">${esc(p.paypal)}</td><td class="r num">${money(p.due)}</td><td class="r">${why}</td></tr>`;
+    }).join('') || '<tr><td colspan="4" class="muted">现在没有需要打款的。佣金要过了等待期才会出现在这里。</td></tr>';
+    $('#copyCsv').disabled = !payable.length;
+
+    // settings (don't overwrite a field the admin is typing in)
+    for (const el of $$('#settingsForm [name]')) if (document.activeElement !== el) el.value = s[el.name] ?? '';
+  }
+
+  // Two-step confirm for money: first click arms the button, second click commits.
+  let armed = null;
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act, handle = b.dataset.h;
+    if (act === 'markPaid' && armed !== b) {
+      armed = b; b.textContent = `确认已付 ${b.dataset.amt}？`;
+      setTimeout(() => { if (armed === b) { armed = null; b.textContent = '标记已付'; } }, 4000);
+      return;
+    }
+    armed = null; b.disabled = true;
+    const r = await call({ action: act, handle });
+    if (!r) return;
+    if (act === 'markPaid') toast(`已记录：付给 ${b.dataset.n} ${money(r.paid)}`);
+    if (act === 'approve') toast('已通过');
+    if (act === 'pause') toast('已暂停，对方的码不再计佣金');
+    if (act === 'resume') toast('已恢复');
+    if (act === 'newLink') { $('#newLink').hidden = false; $('#newLinkFor').textContent = `${b.dataset.n} 的新后台链接`; $('#newLinkUrl').textContent = r.dashboard; }
+  });
+
+  $('#copyCsv').addEventListener('click', () => {
+    const s = data.settings;
+    const rows = data.partners.filter(p => p.status === 'active' && p.due >= s.min_payout && p.due > 0)
+      .map(p => `${p.paypal},${p.due.toFixed(2)},USD,TwoTake Partners @${p.handle}`);
+    copy('email,amount,currency,note\n' + rows.join('\n'), 'CSV 已复制，可以贴到 PayPal 批量付款');
+  });
+
+  $('#settingsForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    document.activeElement?.blur();
+    if (await call({ action: 'settings', values: Object.fromEntries(new FormData(e.target)) })) toast('设置已保存');
+  });
+
+  pw = store.get();
+  pw ? load() : gate();
+})();
+</script>
+</body>
+</html>

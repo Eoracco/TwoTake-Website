@@ -1,3 +1,4 @@
 .vercel
 .env*
 review-*.png
+node_modules

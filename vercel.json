@@ -1,3 +1,9 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/@:handle", "destination": "/api/go?h=:handle" }
+  ],
+  "crons": [
+    { "path": "/api/cron-apple", "schedule": "17 10 * * *" }
+  ]
 }
