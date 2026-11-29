@@ -36,7 +36,7 @@ assert.equal(r.status, 201); assert.equal(r.body.handle, 'mayafilms'); assert.eq
 const token = r.body.dashboard.split('#')[1]; assert.ok(token.length > 30); ok('apply returns link, code and private dashboard link');
 assert.deepEqual((await db.query(`select channels from creators where handle = 'mayafilms'`)).rows[0].channels,
   { tiktok: 'maya.films', instagram: 'mayafilms', youtube: 'MayaFilms', other: 'https://maya.example' }); ok('pasted links and @names are reduced to plain usernames per platform');
-const apply = body => j('/api/apply', { method: 'POST', body: JSON.stringify(body) });
+const apply = (body, ip) => j('/api/apply', { method: 'POST', body: JSON.stringify(body), headers: ip ? { 'X-Forwarded-For': ip } : {} });
 r = await apply({ name: 'José Núñez', email: 'Jose@Example.com', instagram: 'jose.n' });
 assert.equal(r.status, 201); assert.equal(r.body.handle, 'josenunez');
 assert.deepEqual((await db.query(`select name, email, paypal, channels from creators where handle = 'josenunez'`)).rows[0],
@@ -45,6 +45,10 @@ for (const name of [undefined, '', 'Maya', 'maya_films', 'maya@example.com', 'Ma
   assert.equal((await apply({ name, email: 'n@example.com', handle: 'nameless', tiktok: 'nameless' })).status, 400, `name ${name}`);
 assert.equal((await apply({ name: '王小明', email: 'wang@example.com', handle: 'xiaoming', tiktok: 'xiaoming' })).status, 201);
 assert.equal((await apply({ name: "Anne-Marie O'Neil", email: 'am@example.com', youtube: 'annemarie' })).body.handle, 'annemarieoneil'); ok('a real name is required: first and last name, no usernames');
+r = await apply({ name: 'Jose Nunez', email: 'jose2@example.com', tiktok: 'jose.two' }, '9.9.9.1');
+assert.equal(r.status, 201); assert.equal(r.body.handle, 'josenunez2'); assert.equal(r.body.code, 'JOSENUNEZ2');
+assert.equal((await apply({ name: '李雷', email: 'lilei@example.com', youtube: 'channel/UCabcdefghij1234567890AB', instagram: 'lei.li' }, '9.9.9.1')).body.handle, 'leili');
+assert.equal((await apply({ name: 'Ad Min', email: 'adm@example.com', tiktok: 'adm' }, '9.9.9.1')).body.handle, 'admin2'); ok('nobody picks a link: a shared name gets a number, a non-Latin name uses the username, reserved words are skipped');
 r = await apply({ name: 'No Socials', email: 'ns@example.com', handle: 'nosocials' });
 assert.equal(r.status, 400); assert.match(r.body.error, /social account/); ok('at least one social account is required');
 assert.equal((await apply({ name: 'Al Bo', email: 'x@example.com', handle: 'ab', tiktok: 'albo' })).status, 400);

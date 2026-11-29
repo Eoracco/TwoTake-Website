@@ -1,6 +1,6 @@
 // GET  -> the program terms shown on the apply page
 // POST -> a creator applies; returns their link, code and private dashboard link
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import { q } from './_lib/db.js';
 import { handler, send, readBody, HttpError, sha256, ipHash, cleanHandle } from './_lib/http.js';
 import { getSettings, publicTerms, SITE } from './_lib/settings.js';
@@ -75,23 +75,37 @@ export default handler(async (req, res) => {
   if (!Object.keys(channels).length) throw new HttpError(400, 'Add at least one social account: TikTok, Instagram or YouTube.');
   const summary = Object.entries(channels).map(([p, v]) => (PLATFORM[p] ? `${PLATFORM[p]} @${v}` : v)).join(' · ').slice(0, 200);
 
-  // The link is made from the name unless the person changed it.
-  const handle = cleanHandle(b.handle) || cleanHandle(plain(name));
-  if (handle.length < 3) throw new HttpError(400, 'Your link needs at least 3 letters or numbers.');
-  if (RESERVED.has(handle)) throw new HttpError(409, 'That link is taken. Try another.');
+  // Nobody picks a link: it is made from the name. When two people share a name the later one
+  // gets a number (mayalin, mayalin2, ...). A name with no Latin letters falls back to a username.
+  // A link sent with the request (the API, or an older copy of the page) is used as given.
+  const asked = cleanHandle(b.handle);
+  let candidates = [asked];
+  if (asked) {
+    if (asked.length < 3) throw new HttpError(400, 'Your link needs at least 3 letters or numbers.');
+  } else {
+    let base = cleanHandle(plain(name));
+    if (base.length < 3) base = Object.keys(PLATFORM).map(p => cleanHandle(channels[p])).find(v => v.length >= 3 && !v.startsWith('channel')) || 'creator';
+    base = base.slice(0, 20);
+    candidates = [base, ...[2, 3, 4, 5, 6, 7, 8, 9].map(n => base + n), ...[0, 0, 0, 0].map(() => base + randomInt(100, 1000))];
+  }
+  candidates = candidates.filter(h => !RESERVED.has(h));
 
   const ip = ipHash(req);
   const [{ n }] = await q(`select count(*)::int as n from creators where ip_hash = $1 and created_at > now() - interval '1 day'`, [ip]);
   if (n >= 5) throw new HttpError(429, 'Too many applications from this network today. Try again tomorrow.');
 
   const token = randomBytes(32).toString('base64url');
-  const rows = await q(
-    `insert into creators (handle, code, name, email, channel, channels, niche, paypal, token_hash, ip_hash)
-     values ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10)
-     on conflict do nothing returning id`,
-    [handle, handle.toUpperCase(), name, email, summary, JSON.stringify(channels), clip(b.niche, 60), paypal, sha256(token), ip]
-  );
-  if (!rows[0]) throw new HttpError(409, 'That link is taken. Try another.');
+  let handle;
+  for (const candidate of candidates) {
+    const rows = await q(
+      `insert into creators (handle, code, name, email, channel, channels, niche, paypal, token_hash, ip_hash)
+       values ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10)
+       on conflict do nothing returning id`,
+      [candidate, candidate.toUpperCase(), name, email, summary, JSON.stringify(channels), clip(b.niche, 60), paypal, sha256(token), ip]
+    );
+    if (rows[0]) { handle = candidate; break; }
+  }
+  if (!handle) throw new HttpError(409, 'That link is taken. Try another.');
 
   send(res, 201, {
     ok: true,

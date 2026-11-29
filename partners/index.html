@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#fbf7ee">
   <meta name="description" content="Anyone can be a TwoTake creator. Share your link and get paid for every TwoTake Pro purchase made with your code.">
   <meta property="og:title" content="TwoTake Creators — Anyone can be a TwoTake creator.">
   <meta property="og:description" content="Share your link. Get paid for every TwoTake Pro purchase made with your code.">
@@ -84,7 +84,7 @@
         <div class="apply-copy">
           <p class="eyebrow">Join</p>
           <h2><span>Get your link.</span><span>It takes a minute.</span></h2>
-          <p>We ask for your real name and where you post, so we know who we are paying. Your link is made from your name.</p>
+          <p>We ask for your real name and where you post, so we know who we are paying. Your link and code appear as soon as you submit, ready to copy.</p>
         </div>
 
         <div class="apply-card">
@@ -108,11 +108,6 @@
               </div>
               <span class="hint">Fill in at least one. This is where you'll share TwoTake.</span>
             </fieldset>
-            <div class="field" id="wHandle">
-              <label for="fHandle">Your link</label>
-              <div class="prefixed"><span id="linkHost">twotake.vercel.app/@</span><input id="fHandle" name="handle" required maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname" aria-describedby="linkPrev"></div>
-              <span class="hint" id="linkPrev">Made from your name.</span>
-            </div>
             <div class="hp" aria-hidden="true"><label for="fWebsite">Leave this empty</label><input id="fWebsite" name="website" tabindex="-1" autocomplete="off"></div>
             <p class="apply-error" id="applyErr" role="alert" hidden></p>
             <div class="apply-actions">
@@ -191,7 +186,6 @@
   const { $, $$, money, esc, api } = TT;
   const NAMES = { yearly: 'Pro Yearly', lifetime: 'Pro Lifetime', monthly: 'Pro Monthly' };
   const SITE = location.host;
-  $('#linkHost').textContent = SITE + '/@';
   $('.link-url').firstChild.textContent = SITE + '/@';
 
   // What a sale pays, from the live program settings.
@@ -213,10 +207,8 @@
     $('#faqPay').textContent = `By PayPal. A sale clears ${t.hold_days} days after purchase, because Apple can refund customers. We pay each month once you have at least $${t.min_payout} cleared.`;
   }).catch(() => { /* the page already shows the standard terms */ });
 
-  const name = $('#fName'), email = $('#fEmail'), handle = $('#fHandle');
+  const name = $('#fName'), email = $('#fEmail');
   const socials = ['#fTiktok', '#fInstagram', '#fYoutube'].map(id => $(id));
-  const plain = s => (s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '');
-  const clean = h => plain(h).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24);
 
   // A person's own name: first and last name in Latin letters; other scripts are usually written without a space.
   const isRealName = raw => {
@@ -234,25 +226,7 @@
     const ig = v.match(/instagram\.com\/([A-Za-z0-9._-]+)/i); if (ig) return ig[1];
     return v;
   };
-  socials.forEach(i => i.addEventListener('blur', () => { i.value = tidy(i.value); suggest(); }));
-
-  // The link is made from the name; it stops following the name once the person edits it.
-  let edited = false;
-  const preview = () => {
-    const h = clean(handle.value);
-    $('#linkPrev').innerHTML = h
-      ? `${edited ? 'Letters and numbers only.' : 'Made from your name.'} Your code: <b>${h.toUpperCase()}</b>`
-      : 'Made from your name.';
-  };
-  function suggest() {
-    if (edited) return;
-    const fromName = clean(name.value), fromSocial = socials.map(i => clean(tidy(i.value))).find(v => v.length >= 3);
-    handle.value = fromName.length >= 3 ? fromName : fromSocial || fromName;
-    preview();
-  }
-  name.addEventListener('input', suggest);
-  handle.addEventListener('input', () => { edited = handle.value !== ''; preview(); });
-  handle.addEventListener('blur', () => { handle.value = clean(handle.value); if (!handle.value) { edited = false; suggest(); } });
+  socials.forEach(i => i.addEventListener('blur', () => { i.value = tidy(i.value); }));
 
   const fail = (wrapId, text, focus) => {
     $$('.field.bad').forEach(el => el.classList.remove('bad'));
@@ -265,7 +239,6 @@
     if (!isRealName(name.value)) return fail('#wName', 'Enter your real first and last name.', name);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) return fail('#wEmail', 'Enter a valid email address.', email);
     if (!socials.some(i => i.value.trim())) return fail('#wSocial', 'Add at least one social account: TikTok, Instagram or YouTube.', socials[0]);
-    if (clean(handle.value).length < 3) return fail('#wHandle', 'Your link needs at least 3 letters or numbers.', handle);
     return true;
   };
 
@@ -273,7 +246,6 @@
     e.preventDefault();
     const f = e.target, err = $('#applyErr'), btn = $('#applyBtn');
     socials.forEach(i => { i.value = tidy(i.value); });
-    handle.value = clean(handle.value); if (!handle.value) { edited = false; suggest(); }
     if (!check()) return;
     err.hidden = true; $$('.field.bad').forEach(el => el.classList.remove('bad'));
     btn.disabled = true; btn.textContent = 'Sending…';
@@ -285,8 +257,7 @@
       $('#doneTitle').textContent = `Your link is ready, ${name.value.trim().split(/\s+/)[0]}.`;
       f.hidden = true; $('#applyDone').hidden = false; $('#apply').scrollIntoView({ behavior: 'smooth' });
     } catch (x) {
-      const taken = x.status === 409;
-      fail(taken ? '#wHandle' : null, x.message, taken ? handle : null);
+      fail(null, x.message, null);
       btn.disabled = false; btn.textContent = 'Get my link';
     }
   });
