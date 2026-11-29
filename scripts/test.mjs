@@ -36,13 +36,22 @@ assert.equal(r.status, 201); assert.equal(r.body.handle, 'mayafilms'); assert.eq
 const token = r.body.dashboard.split('#')[1]; assert.ok(token.length > 30); ok('apply returns link, code and private dashboard link');
 assert.deepEqual((await db.query(`select channels from creators where handle = 'mayafilms'`)).rows[0].channels,
   { tiktok: 'maya.films', instagram: 'mayafilms', youtube: 'MayaFilms', other: 'https://maya.example' }); ok('pasted links and @names are reduced to plain usernames per platform');
-assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ email: 'anyone@example.com', handle: 'justme' }) })).status, 201);
-assert.deepEqual((await db.query(`select name, paypal, channels from creators where handle = 'justme'`)).rows[0], { name: 'justme', paypal: 'anyone@example.com', channels: {} }); ok('anyone can join with just an email and a link name');
-assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ email: 'x@example.com', handle: 'ab' }) })).status, 400);
-assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'X', email: 'x@example.com', handle: 'badname', tiktok: 'not a name!!' }) })).status, 400); ok('a too-short link name or a broken username is refused');
-assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'X', email: 'x@example.com', handle: 'mayafilms', tiktok: 'x' }) })).status, 409); ok('duplicate handle is refused');
-assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'X', email: 'nope', handle: 'someone' }) })).status, 400); ok('bad email is refused');
-await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'Diego', email: 'd@example.com', handle: 'diego', youtube: 'https://youtube.com/channel/UCabcdefghij1234567890AB' }) });
+const apply = body => j('/api/apply', { method: 'POST', body: JSON.stringify(body) });
+r = await apply({ name: 'José Núñez', email: 'Jose@Example.com', instagram: 'jose.n' });
+assert.equal(r.status, 201); assert.equal(r.body.handle, 'josenunez');
+assert.deepEqual((await db.query(`select name, email, paypal, channels from creators where handle = 'josenunez'`)).rows[0],
+  { name: 'José Núñez', email: 'jose@example.com', paypal: 'jose@example.com', channels: { instagram: 'jose.n' } }); ok('anyone can join with a real name, an email and one social account; the link comes from the name');
+for (const name of [undefined, '', 'Maya', 'maya_films', 'maya@example.com', 'Maya 2', 'x y'])
+  assert.equal((await apply({ name, email: 'n@example.com', handle: 'nameless', tiktok: 'nameless' })).status, 400, `name ${name}`);
+assert.equal((await apply({ name: '王小明', email: 'wang@example.com', handle: 'xiaoming', tiktok: 'xiaoming' })).status, 201);
+assert.equal((await apply({ name: "Anne-Marie O'Neil", email: 'am@example.com', youtube: 'annemarie' })).body.handle, 'annemarieoneil'); ok('a real name is required: first and last name, no usernames');
+r = await apply({ name: 'No Socials', email: 'ns@example.com', handle: 'nosocials' });
+assert.equal(r.status, 400); assert.match(r.body.error, /social account/); ok('at least one social account is required');
+assert.equal((await apply({ name: 'Al Bo', email: 'x@example.com', handle: 'ab', tiktok: 'albo' })).status, 400);
+assert.equal((await apply({ name: 'Bad Name', email: 'x@example.com', handle: 'badname', tiktok: 'not a name!!' })).status, 400); ok('a too-short link or a broken username is refused');
+assert.equal((await apply({ name: 'Maya Two', email: 'x@example.com', handle: 'mayafilms', tiktok: 'x' })).status, 409); ok('a link that is already taken is refused');
+assert.equal((await apply({ name: 'Some One', email: 'nope', handle: 'someone', tiktok: 'someone' })).status, 400); ok('bad email is refused');
+await apply({ name: 'Diego Ruiz', email: 'd@example.com', handle: 'diego', youtube: 'https://youtube.com/channel/UCabcdefghij1234567890AB' });
 assert.equal((await db.query(`select channels from creators where handle = 'diego'`)).rows[0].channels.youtube, 'channel/UCabcdefghij1234567890AB');
 
 // --- clicks

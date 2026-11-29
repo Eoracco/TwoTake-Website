@@ -3,109 +3,229 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Anyone can be a TwoTake creator. Share your link and get paid for every Pro purchase made with your code.">
-  <title>TwoTake Creators</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Anyone can be a TwoTake creator. Share your link and get paid for every TwoTake Pro purchase made with your code.">
+  <meta property="og:title" content="TwoTake Creators — Anyone can be a TwoTake creator.">
+  <meta property="og:description" content="Share your link. Get paid for every TwoTake Pro purchase made with your code.">
+  <meta property="og:type" content="website">
+  <title>TwoTake Creators — Anyone can be a TwoTake creator.</title>
   <link rel="icon" href="/assets/app-icon.png">
-  <link rel="stylesheet" href="/partners/partners.css">
+  <link rel="apple-touch-icon" href="/assets/app-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/partners/creators.css">
 </head>
-<body>
-<header class="top"><div class="wrap">
-  <a class="logo" href="/"><img src="/assets/app-icon.png" alt="">TwoTake <small>Creators</small></a>
-  <nav><a href="/">About the app</a><a href="/partners/dashboard">My dashboard</a></nav>
-</div></header>
+<body class="home-body creators-body">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header home-header">
+    <a class="brand" href="/" aria-label="TwoTake home">
+      <img src="/assets/app-icon.png" alt="" width="34" height="34">
+      <span>TwoTake</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="/">The app</a>
+      <a href="#earn">What you earn</a>
+      <a href="#how">How it works</a>
+      <a class="nav-partners" href="/partners/dashboard">My dashboard</a>
+      <a class="nav-download" href="#apply">Get your link</a>
+    </nav>
+  </header>
 
-<main class="wrap">
-  <div class="hero">
-    <div>
-      <h1>Anyone can be a TwoTake creator.</h1>
-      <p class="lead">No follower count needed. Share your link. Each time someone buys TwoTake Pro with your code, you get paid.</p>
-      <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><a class="btn primary" href="#apply">Get my link</a></div>
-    </div>
-    <div class="panel earn-card">
-      <h3>What you get per sale</h3>
-      <div id="earnRows">
-        <div class="earn-row"><span>Pro Yearly</span><b class="num">&nbsp;</b></div>
+  <main id="main">
+    <section class="white-hero creators-hero">
+      <div class="hero-copy">
+        <p class="eyebrow" data-reveal>TwoTake Creators</p>
+        <h1><span>Anyone can be </span><span class="accent-line">a TwoTake creator.</span></h1>
+        <p class="hero-lede" data-reveal data-delay="1">No follower count needed. Share your link, and every time someone buys TwoTake Pro with your code, you get paid.</p>
+        <div class="hero-actions" data-reveal data-delay="2">
+          <a class="primary-button" href="#apply">Get your link</a>
+          <a class="text-link" href="#how">See how it works ↓</a>
+        </div>
       </div>
-      <p class="note" id="earnNote" style="margin:0"></p>
-    </div>
-  </div>
 
-  <div class="steps">
-    <div class="panel step"><div class="n">1</div><h3>Get your link</h3><p>Two fields. Your link and code work right away.</p></div>
-    <div class="panel step"><div class="n">2</div><h3>Share it anywhere</h3><p>Videos, your bio, group chats, friends. Ask people to enter your code when they buy Pro.</p></div>
-    <div class="panel step"><div class="n">3</div><h3>Get paid</h3><p id="stepPay">We pay you by PayPal for every Pro purchase made with your code.</p></div>
-  </div>
-
-  <div class="panel pad" id="apply">
-    <h2>Get your link</h2>
-    <p class="muted" style="margin:6px 0 18px">Takes about 10 seconds.</p>
-    <form id="applyForm" novalidate style="display:grid;gap:14px">
-      <div class="form-grid">
-        <div class="f"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com"><span class="hint">We pay to the PayPal account with this email.</span></div>
-        <div class="f"><label for="fHandle">Pick a name for your link</label><input id="fHandle" name="handle" required maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname"><span class="hint" id="linkPrev"></span></div>
+      <div class="link-stage" data-reveal="scale" data-delay="2" aria-hidden="true">
+        <div class="soft-glow"></div>
+        <div class="earn-chip chip-a"><strong class="gold-text" id="chipA">40%</strong><span id="chipALabel">of every Pro Yearly sale</span></div>
+        <div class="link-card">
+          <div class="link-card-top"><img src="/assets/app-icon.png" alt="" width="38" height="38">Your creator link</div>
+          <p class="link-url">twotake.vercel.app/@<span class="gold-text">yourname</span></p>
+          <div class="link-code">Your code <b>YOURNAME</b></div>
+        </div>
+        <div class="earn-chip chip-b"><strong>PayPal</strong><span>Paid out every month</span></div>
       </div>
-      <details class="more">
-        <summary>Add your name and social accounts <span class="hint">Optional</span></summary>
-        <div style="display:grid;gap:14px;margin-top:14px">
-          <div class="f"><label for="fName">Your name</label><input id="fName" name="name" maxlength="80" autocomplete="name"></div>
-          <div class="form-grid three">
-            <div class="f"><label for="fTiktok">TikTok</label><div class="at"><span>@</span><input id="fTiktok" name="tiktok" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username"></div></div>
-            <div class="f"><label for="fInstagram">Instagram</label><div class="at"><span>@</span><input id="fInstagram" name="instagram" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username"></div></div>
-            <div class="f"><label for="fYoutube">YouTube</label><div class="at"><span>@</span><input id="fYoutube" name="youtube" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="channel"></div></div>
+    </section>
+
+    <section class="feature-section" id="earn">
+      <div class="section-heading">
+        <p class="eyebrow" data-reveal>What you earn</p>
+        <h2 data-reveal="text"><span>Paid on every Pro purchase.</span><span>Made with your code.</span></h2>
+      </div>
+      <div class="earn-grid" id="earnGrid">
+        <article class="earn-tile" data-reveal><span class="feature-number">Pro Yearly</span><p class="earn-amount gold-text">40%</p><p class="earn-unit">of each sale</p></article>
+        <article class="earn-tile" data-reveal data-delay="1"><span class="feature-number">Pro Lifetime</span><p class="earn-amount gold-text">25%</p><p class="earn-unit">of each sale</p></article>
+        <article class="earn-tile" data-reveal data-delay="2"><span class="feature-number">Pro Monthly</span><p class="earn-amount gold-text">40%</p><p class="earn-unit">every month, for the first 12 months</p></article>
+      </div>
+      <p class="earn-note" id="earnNote">Your share of what TwoTake receives after Apple's fee.</p>
+    </section>
+
+    <section class="steps-section" id="how">
+      <div class="section-heading">
+        <p class="eyebrow" data-reveal>How it works</p>
+        <h2 data-reveal="text"><span>Three steps.</span><span>Start today.</span></h2>
+      </div>
+      <div class="step-grid">
+        <article class="step-card" data-reveal><span class="feature-number">01</span><h3>Get your link.</h3><p>Tell us who you are. Your link and your code work right away.</p></article>
+        <article class="step-card" data-reveal data-delay="1"><span class="feature-number">02</span><h3>Share it anywhere.</h3><p>Videos, your bio, group chats. Ask people to enter your code when they buy Pro.</p></article>
+        <article class="step-card" data-reveal data-delay="2"><span class="feature-number">03</span><h3>Get paid.</h3><p id="stepPay">We pay you by PayPal for every Pro purchase made with your code.</p></article>
+      </div>
+    </section>
+
+    <section class="apply-section" id="apply">
+      <div class="apply-shell">
+        <div class="apply-copy">
+          <p class="eyebrow">Join</p>
+          <h2><span>Get your link.</span><span>It takes a minute.</span></h2>
+          <p>We ask for your real name and where you post, so we know who we are paying. Your link is made from your name.</p>
+        </div>
+
+        <div class="apply-card">
+          <form class="apply-form" id="applyForm" novalidate>
+            <div class="field" id="wName">
+              <label for="fName">Full name</label>
+              <input id="fName" name="name" required maxlength="80" autocomplete="name" placeholder="First and last name">
+              <span class="hint">Your real name, as it appears on your PayPal account.</span>
+            </div>
+            <div class="field" id="wEmail">
+              <label for="fEmail">Email</label>
+              <input id="fEmail" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com">
+              <span class="hint">We pay to the PayPal account with this email.</span>
+            </div>
+            <fieldset class="field" id="wSocial">
+              <legend>Your social accounts</legend>
+              <div class="social-grid">
+                <label>TikTok<span class="prefixed"><span>@</span><input id="fTiktok" name="tiktok" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username"></span></label>
+                <label>Instagram<span class="prefixed"><span>@</span><input id="fInstagram" name="instagram" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username"></span></label>
+                <label>YouTube<span class="prefixed"><span>@</span><input id="fYoutube" name="youtube" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="channel"></span></label>
+              </div>
+              <span class="hint">Fill in at least one. This is where you'll share TwoTake.</span>
+            </fieldset>
+            <div class="field" id="wHandle">
+              <label for="fHandle">Your link</label>
+              <div class="prefixed"><span id="linkHost">twotake.vercel.app/@</span><input id="fHandle" name="handle" required maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname" aria-describedby="linkPrev"></div>
+              <span class="hint" id="linkPrev">Made from your name.</span>
+            </div>
+            <div class="hp" aria-hidden="true"><label for="fWebsite">Leave this empty</label><input id="fWebsite" name="website" tabindex="-1" autocomplete="off"></div>
+            <p class="apply-error" id="applyErr" role="alert" hidden></p>
+            <div class="apply-actions">
+              <button class="primary-button" type="submit" id="applyBtn">Get my link</button>
+              <small>When you post about TwoTake, label it as sponsored (#ad or the platform's paid-partnership tag).</small>
+            </div>
+          </form>
+
+          <div class="done" id="applyDone" hidden>
+            <span class="done-badge">You're in</span>
+            <h3 id="doneTitle">Your link is ready.</h3>
+            <div class="done-row"><span>Your link</span><div class="copyrow"><code id="doneLink"></code><button class="copy-button" type="button" data-copy="#doneLink">Copy</button></div></div>
+            <div class="done-row"><span>Your code</span><div class="copyrow"><code id="doneCode" style="font-weight:700;letter-spacing:.06em"></code><button class="copy-button" type="button" data-copy="#doneCode">Copy</button></div></div>
+            <div class="done-row"><span>Your private dashboard</span><div class="copyrow"><code id="doneDash"></code><button class="copy-button" type="button" data-copy="#doneDash">Copy</button></div>
+              <p><b>Save this link.</b> It is the only way back to your dashboard, and anyone who has it can see your numbers.</p></div>
+            <a class="primary-button" id="doneOpen" href="#">Open my dashboard</a>
           </div>
         </div>
-      </details>
-      <div class="hp" aria-hidden="true"><label for="fWebsite">Leave this empty</label><input id="fWebsite" name="website" tabindex="-1" autocomplete="off"></div>
-      <p class="err" id="applyErr" hidden></p>
-      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit" id="applyBtn">Get my link</button><span class="note">If you post about TwoTake, label it as sponsored (#ad or the platform's paid-partnership tag).</span></div>
-    </form>
-    <div class="done" id="applyDone" hidden>
-      <span class="pill good" style="justify-self:start">You're in</span>
-      <h2 id="doneTitle">Your link is ready.</h2>
-      <div><label>Your link</label><div class="copyrow"><code id="doneLink"></code><button class="btn ghost small" data-copy="#doneLink">Copy</button></div></div>
-      <div><label>Your code</label><div class="copyrow"><code id="doneCode" style="font-weight:700;letter-spacing:.06em"></code><button class="btn ghost small" data-copy="#doneCode">Copy</button></div></div>
-      <div><label>Your private dashboard</label><div class="copyrow"><code id="doneDash"></code><button class="btn ghost small" data-copy="#doneDash">Copy</button></div>
-        <p class="note" style="margin:8px 0 0"><b>Save this link.</b> It is the only way back to your dashboard, and anyone who has it can see your numbers.</p></div>
-      <div><a class="btn primary" id="doneOpen" href="#">Open my dashboard</a></div>
-    </div>
-  </div>
+      </div>
+    </section>
 
-  <div class="panel pad faq" style="margin-top:16px">
-    <h2 style="margin-bottom:12px">Good to know</h2>
-    <dl>
-      <dt>Do I need followers?</dt><dd>No. Anyone can join: creators, students, a friend telling friends.</dd>
-      <dt>What exactly pays?</dt><dd>A TwoTake Pro purchase made with your code. Clicks and free downloads show on your dashboard, but they don't pay on their own.</dd>
-      <dt>When do I get paid?</dt><dd id="faqPay">By PayPal, after Apple's refund window has passed.</dd>
-    </dl>
-  </div>
-</main>
+    <section class="faq-section" id="faq">
+      <div class="section-heading">
+        <p class="eyebrow" data-reveal>Good to know</p>
+        <h2 data-reveal="text"><span>Simple rules.</span><span>Nothing hidden.</span></h2>
+      </div>
+      <dl class="faq-list">
+        <div><dt>Who can join?</dt><dd>Anyone. You don't need a follower count. We ask for your real name and one social account so we know who we are paying.</dd></div>
+        <div><dt>What exactly pays?</dt><dd>A TwoTake Pro purchase made with your code. Clicks and free downloads show on your dashboard, but they don't pay on their own.</dd></div>
+        <div><dt>When do I get paid?</dt><dd id="faqPay">By PayPal, after Apple's refund window has passed.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-shell content-shell">
+      <div class="footer-lead">
+        <div>
+          <div class="footer-brand"><img src="/assets/app-icon.png" alt="" width="42" height="42"><strong>TwoTake</strong></div>
+          <p class="footer-tagline">Follow the moments we’re keeping.</p>
+        </div>
+      </div>
+
+      <div class="social-links" aria-label="TwoTake on social media">
+        <a href="https://www.instagram.com/twotake.app/" target="_blank" rel="noopener" aria-label="TwoTake on Instagram" data-label="Instagram"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"></rect><circle cx="12" cy="12" r="4.25"></circle><circle class="icon-fill" cx="17.4" cy="6.6" r="1"></circle></svg></a>
+        <a href="https://www.threads.com/@twotake.app" target="_blank" rel="noopener" aria-label="TwoTake on Threads" data-label="Threads"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 8.8C17.1 5.7 15.1 4 12.1 4 7.8 4 5.1 7.1 5.1 12.1c0 5.2 2.8 8 7.1 8 3.4 0 5.7-1.8 5.7-4.6 0-2.4-1.9-3.9-4.7-3.9-2.6 0-4.2 1.2-4.2 3 0 1.4 1.2 2.5 2.9 2.5 2.7 0 4.8-2.1 4.8-5.3C16.7 6.2 14.9 4 12 4 9.8 4 8.2 5.2 7.6 7.2"></path></svg></a>
+        <a href="https://www.tiktok.com/@twotake.ios" target="_blank" rel="noopener" aria-label="TwoTake on TikTok" data-label="TikTok"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5v10.7a4.4 4.4 0 1 1-3.7-4.35"></path><path d="M14 3.5c.65 2.65 2.35 4.2 5 4.45"></path></svg></a>
+        <a href="https://www.youtube.com/@TwoTakeApp/shorts" target="_blank" rel="noopener" aria-label="TwoTake on YouTube" data-label="YouTube"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"></rect><path class="icon-fill" d="M10 9l5 3-5 3z"></path></svg></a>
+        <a href="https://www.facebook.com/twotake.ios" target="_blank" rel="noopener" aria-label="TwoTake on Facebook" data-label="Facebook"><svg class="social-icon icon-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-3.1 0-5 1.9-5 5v3H6v4h3v5h4v-5h3.5l.5-4h-4V9c0-.7.3-1 1-1z"></path></svg></a>
+        <a href="https://x.com/Auserfromwork?s=20" target="_blank" rel="noopener" aria-label="TwoTake on X" data-label="X"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l14 16"></path><path d="M19 4L5 20"></path></svg></a>
+      </div>
+
+      <div class="footer-meta">
+        <p>© 2026 TwoTake</p>
+        <div class="footer-links"><a href="/">The app</a><a href="/partners/dashboard">My dashboard</a><a href="/privacy">Privacy</a><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms</a><a href="mailto:losangelesjax@gmail.com">Contact</a></div>
+      </div>
+    </div>
+  </footer>
 
 <script src="/partners/partners.js"></script>
 <script>
+// Entrance motion, the same as the home page. Everything stays visible if this never runs.
 (() => {
-  const { $, money, esc, api } = TT;
+  const root = document.documentElement;
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.classList.add('motion-ready');
+  requestAnimationFrame(() => root.classList.add('page-loaded'));
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('is-visible'); io.unobserve(e.target);
+  }), { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
+  document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+})();
+
+(() => {
+  const { $, $$, money, esc, api } = TT;
   const NAMES = { yearly: 'Pro Yearly', lifetime: 'Pro Lifetime', monthly: 'Pro Monthly' };
   const SITE = location.host;
+  $('#linkHost').textContent = SITE + '/@';
+  $('.link-url').firstChild.textContent = SITE + '/@';
 
+  // What a sale pays, from the live program settings.
   api('/api/apply').then(t => {
     const hasPrices = t.plans.every(p => p.example != null);
-    $('#earnRows').innerHTML = t.plans.map(p => {
-      const label = p.plan === 'monthly' ? `${NAMES[p.plan]}, first ${t.monthly_months} months` : NAMES[p.plan];
-      const value = hasPrices ? money(p.example) + (p.plan === 'monthly' ? ' / mo' : '') : p.pct + '%';
-      return `<div class="earn-row"><span>${label}</span><b class="num">${value}</b></div>`;
-    }).join('');
-    $('#earnNote').innerHTML = (hasPrices ? 'Per sale, based on US prices.' : 'Your share of what TwoTake receives after Apple\'s fee.')
+    $$('#earnGrid .earn-tile').forEach((tile, i) => {
+      const p = t.plans[i]; if (!p) { tile.hidden = true; return; }
+      $('.feature-number', tile).textContent = NAMES[p.plan];
+      $('.earn-amount', tile).textContent = hasPrices ? money(p.example) : p.pct + '%';
+      $('.earn-unit', tile).textContent = p.plan === 'monthly'
+        ? `every month, for the first ${t.monthly_months} months`
+        : hasPrices ? 'for each sale' : 'of each sale';
+    });
+    const top = t.plans[0];
+    $('#chipA').textContent = hasPrices ? '+' + money(top.example) : top.pct + '%';
+    $('#chipALabel').textContent = (hasPrices ? 'for every ' : 'of every ') + NAMES[top.plan] + ' sale';
+    $('#earnNote').innerHTML = (hasPrices ? 'Based on US prices, after Apple\'s fee.' : 'Your share of what TwoTake receives after Apple\'s fee.')
       + (t.viewer_perk ? ` Your viewers also get <b>${esc(t.viewer_perk)}</b> with your code.` : '');
     $('#faqPay').textContent = `By PayPal. A sale clears ${t.hold_days} days after purchase, because Apple can refund customers. We pay each month once you have at least $${t.min_payout} cleared.`;
-  }).catch(() => { $('#earnRows').innerHTML = '<p class="muted" style="margin:0">A share of every Pro purchase made with your code.</p>'; });
+  }).catch(() => { /* the page already shows the standard terms */ });
 
-  const clean = h => (h || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24);
-  const preview = () => {
-    const h = clean($('#fHandle').value) || 'yourname';
-    $('#linkPrev').innerHTML = `Letters and numbers only. Your link: <b>${SITE}/@${h}</b> · your code: <b>${h.toUpperCase()}</b>`;
+  const name = $('#fName'), email = $('#fEmail'), handle = $('#fHandle');
+  const socials = ['#fTiktok', '#fInstagram', '#fYoutube'].map(id => $(id));
+  const plain = s => (s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '');
+  const clean = h => plain(h).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24);
+
+  // A person's own name: first and last name in Latin letters; other scripts are usually written without a space.
+  const isRealName = raw => {
+    const s = raw.trim().replace(/\s+/g, ' ');
+    if (!/^[\p{L}\p{M}][\p{L}\p{M}'’.\- ]*$/u.test(s)) return false;
+    const letters = s.replace(/[^\p{L}]/gu, '').length;
+    if (/^[\p{Script=Latin}\p{M}'’.\- ]+$/u.test(s)) return s.split(' ').filter(w => /\p{L}/u.test(w)).length >= 2 && letters >= 3;
+    return letters >= 2;
   };
-  $('#fHandle').addEventListener('input', preview); preview();
-  $('#fHandle').addEventListener('blur', e => { e.target.value = clean(e.target.value); });
 
   // People paste full profile links or type the @ themselves. Show just the username.
   const tidy = v => {
@@ -114,20 +234,60 @@
     const ig = v.match(/instagram\.com\/([A-Za-z0-9._-]+)/i); if (ig) return ig[1];
     return v;
   };
-  for (const id of ['#fTiktok', '#fInstagram', '#fYoutube']) $(id).addEventListener('blur', e => { e.target.value = tidy(e.target.value); });
+  socials.forEach(i => i.addEventListener('blur', () => { i.value = tidy(i.value); suggest(); }));
+
+  // The link is made from the name; it stops following the name once the person edits it.
+  let edited = false;
+  const preview = () => {
+    const h = clean(handle.value);
+    $('#linkPrev').innerHTML = h
+      ? `${edited ? 'Letters and numbers only.' : 'Made from your name.'} Your code: <b>${h.toUpperCase()}</b>`
+      : 'Made from your name.';
+  };
+  function suggest() {
+    if (edited) return;
+    const fromName = clean(name.value), fromSocial = socials.map(i => clean(tidy(i.value))).find(v => v.length >= 3);
+    handle.value = fromName.length >= 3 ? fromName : fromSocial || fromName;
+    preview();
+  }
+  name.addEventListener('input', suggest);
+  handle.addEventListener('input', () => { edited = handle.value !== ''; preview(); });
+  handle.addEventListener('blur', () => { handle.value = clean(handle.value); if (!handle.value) { edited = false; suggest(); } });
+
+  const fail = (wrapId, text, focus) => {
+    $$('.field.bad').forEach(el => el.classList.remove('bad'));
+    if (wrapId) $(wrapId).classList.add('bad');
+    const err = $('#applyErr'); err.textContent = text; err.hidden = false;
+    if (focus) focus.focus();
+    return false;
+  };
+  const check = () => {
+    if (!isRealName(name.value)) return fail('#wName', 'Enter your real first and last name.', name);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) return fail('#wEmail', 'Enter a valid email address.', email);
+    if (!socials.some(i => i.value.trim())) return fail('#wSocial', 'Add at least one social account: TikTok, Instagram or YouTube.', socials[0]);
+    if (clean(handle.value).length < 3) return fail('#wHandle', 'Your link needs at least 3 letters or numbers.', handle);
+    return true;
+  };
 
   $('#applyForm').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target, err = $('#applyErr'), btn = $('#applyBtn');
-    err.hidden = true; btn.disabled = true; btn.textContent = 'Sending…';
+    socials.forEach(i => { i.value = tidy(i.value); });
+    handle.value = clean(handle.value); if (!handle.value) { edited = false; suggest(); }
+    if (!check()) return;
+    err.hidden = true; $$('.field.bad').forEach(el => el.classList.remove('bad'));
+    btn.disabled = true; btn.textContent = 'Sending…';
     try {
       const r = await api('/api/apply', { body: Object.fromEntries(new FormData(f)) });
-      const dash = location.origin + r.dashboard;
-      $('#doneLink').textContent = r.link; $('#doneCode').textContent = r.code; $('#doneDash').textContent = dash;
+      $('#doneLink').textContent = r.link; $('#doneCode').textContent = r.code;
+      $('#doneDash').textContent = location.origin + r.dashboard;
       $('#doneOpen').href = r.dashboard;
+      $('#doneTitle').textContent = `Your link is ready, ${name.value.trim().split(/\s+/)[0]}.`;
       f.hidden = true; $('#applyDone').hidden = false; $('#apply').scrollIntoView({ behavior: 'smooth' });
     } catch (x) {
-      err.textContent = x.message; err.hidden = false; btn.disabled = false; btn.textContent = 'Get my link';
+      const taken = x.status === 409;
+      fail(taken ? '#wHandle' : null, x.message, taken ? handle : null);
+      btn.disabled = false; btn.textContent = 'Get my link';
     }
   });
 })();
