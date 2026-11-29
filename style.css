@@ -508,3 +508,9 @@ nav a:hover { color: #000; }
 .creator-card h2 { margin: 0; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
 .creator-card p:not(.eyebrow) { margin: 12px 0 0; color: var(--muted); font-size: 18px; max-width: 34em; }
 @media (max-width: 680px) { .creator-card { padding: 30px 24px; } .creator-band { padding-bottom: 36px; } }
+
+/* Keep the creator link on one line on phones */
+.nav-partners { white-space: nowrap; }
+@media (max-width: 680px) { nav { gap: 8px; } .nav-partners { padding: 6px 10px; } }
+.nav-download { white-space: nowrap; }
+@media (max-width: 440px) { .brand span { display: none; } }
