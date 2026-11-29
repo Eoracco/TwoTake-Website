@@ -121,6 +121,15 @@ a = await admin({ action: 'pause', handle: 'diego' }); assert.equal((await j('/a
 a = await admin({ action: 'newLink', handle: 'mayafilms' }); assert.match(a.body.dashboard, /dashboard#/);
 assert.equal((await me()).status, 401); ok('a new dashboard link retires the old one');
 
+// --- admin sign-in the way the page does it: hashed, any characters, stray spaces ignored
+const { createHash } = await import('node:crypto');
+const asPage = text => 'sha256:' + createHash('sha256').update(text.normalize('NFC').trim()).digest('hex');
+const signIn = auth => j('/api/admin', { headers: { Authorization: `Bearer ${auth}` } });
+process.env.ADMIN_PASSWORD = '  Twotake 密码 2026 \n';
+assert.equal((await signIn(asPage('Twotake 密码 2026'))).status, 200);
+assert.equal((await signIn(asPage('twotake 密码 2026'))).status, 401);
+process.env.ADMIN_PASSWORD = 'dev-password'; ok('admin password may contain any characters; spaces around it are ignored');
+
 // --- Apple downloads report parsing
 const tsv = 'Date\tApp Name\tDownload Type\tCampaign\tCounts\n2026-11-20\tTwoTake\tFirst-time download\tMayaFilms\t7\n2026-11-20\tTwoTake\tRedownload\tMayaFilms\t3\n2026-11-20\tTwoTake\tFirst-time download\t\t40\n2026-11-20\tTwoTake\tFirst-time download\tmayafilms\t2\n';
 assert.deepEqual(parseDownloads(tsv), { '2026-11-20|mayafilms': 9 }); ok('downloads report: first-time downloads summed per campaign');

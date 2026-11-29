@@ -48,7 +48,13 @@ async function overview() {
 
 export default handler(async (req, res) => {
   if (!process.env.ADMIN_PASSWORD) throw new HttpError(503, 'Set ADMIN_PASSWORD in Vercel, then redeploy.');
-  if (!sameSecret(bearer(req), process.env.ADMIN_PASSWORD)) throw new HttpError(401, 'Wrong password.');
+  // The sign-in page sends a SHA-256 of what was typed, so the password can hold
+  // any characters. Spaces around it are ignored on both sides: they are easy to
+  // pick up when pasting into Vercel and impossible to see afterwards.
+  const want = process.env.ADMIN_PASSWORD.normalize('NFC').trim();
+  const given = bearer(req);
+  const ok = given.startsWith('sha256:') ? sameSecret(given.slice(7), sha256(want)) : sameSecret(given, want);
+  if (!ok) throw new HttpError(401, 'Wrong password.');
   await ensureSchema();
 
   if (req.method === 'GET') return send(res, 200, await overview());

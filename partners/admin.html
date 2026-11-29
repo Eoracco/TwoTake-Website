@@ -81,7 +81,7 @@
     set(v) { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch { /* ignore */ } },
   };
   const STATUS = { active: ['good', '合作中'], pending: ['warn', '待审核'], paused: ['bad', '已暂停'] };
-  const ERR = { 'Wrong password.': '密码不对。', 'Set ADMIN_PASSWORD in Vercel, then redeploy.': '还没设置管理员密码：在 Vercel 的环境变量里加 ADMIN_PASSWORD，然后重新部署。', 'Nothing has cleared for this partner yet.': '这位网红还没有过了等待期的佣金。' };
+  const ERR = { 'Wrong password.': '密码不对。请确认输入法是英文、大小写一致。如果还是不行，去 Vercel 把 ADMIN_PASSWORD 重新填一次再重新部署。', 'Set ADMIN_PASSWORD in Vercel, then redeploy.': '还没设置管理员密码：在 Vercel 的环境变量里加 ADMIN_PASSWORD，然后重新部署。', 'Nothing has cleared for this partner yet.': '这位网红还没有过了等待期的佣金。' };
   const zh = m => ERR[m] || m;
 
   function gate(msg) {
@@ -89,7 +89,14 @@
     if (msg) $('#gateMsg').textContent = msg;
     $('#pw').focus();
   }
-  $('#loginForm').addEventListener('submit', e => { e.preventDefault(); pw = $('#pw').value; load(); });
+  // Send a hash of the password instead of the password itself. This also means any
+  // character works, and stray spaces around it don't matter.
+  async function hashed(text) {
+    const bytes = new TextEncoder().encode(text.normalize('NFC').trim());
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return 'sha256:' + [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  $('#loginForm').addEventListener('submit', async e => { e.preventDefault(); pw = await hashed($('#pw').value); load(); });
   $('#logout').addEventListener('click', e => { e.preventDefault(); store.set(''); pw = ''; $('#pw').value = ''; gate('已退出。'); });
 
   async function call(body) {
