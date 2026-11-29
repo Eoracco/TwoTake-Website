@@ -37,11 +37,12 @@ export default handler(async (req, res) => {
   const b = await readBody(req);
   if (b.website) return send(res, 200, { ok: true }); // honeypot field: bots fill it, people never see it
 
-  const name = clip(b.name, 80), email = clip(b.email, 120).toLowerCase(), handle = cleanHandle(b.handle);
+  // Anyone can join, so only two things are required: an email and a name for the link.
+  const email = clip(b.email, 120).toLowerCase(), handle = cleanHandle(b.handle);
+  const name = clip(b.name, 80) || handle;
   const paypal = clip(b.paypal, 120).toLowerCase() || email;
-  if (!name) throw new HttpError(400, 'Enter your name.');
   if (!EMAIL.test(email)) throw new HttpError(400, 'Enter a valid email address.');
-  if (handle.length < 3) throw new HttpError(400, 'Your handle needs at least 3 letters or numbers.');
+  if (handle.length < 3) throw new HttpError(400, 'Your link name needs at least 3 letters or numbers.');
   if (RESERVED.has(handle)) throw new HttpError(409, 'That handle is taken. Try another.');
   if (!EMAIL.test(paypal)) throw new HttpError(400, 'Enter a valid PayPal email.');
 
@@ -54,7 +55,6 @@ export default handler(async (req, res) => {
   }
   const other = clip(b.other ?? b.channel, 200);
   if (other) channels.other = other;
-  if (!Object.keys(channels).length) throw new HttpError(400, 'Add at least one place where you post.');
   const summary = Object.entries(channels).map(([p, v]) => (PLATFORM[p] ? `${PLATFORM[p]} @${v}` : v)).join(' · ').slice(0, 200);
 
   const ip = ipHash(req);

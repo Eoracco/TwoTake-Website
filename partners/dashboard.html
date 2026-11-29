@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
-  <title>Partner Dashboard · TwoTake</title>
+  <title>Creator Dashboard · TwoTake</title>
   <link rel="icon" href="/assets/app-icon.png">
   <link rel="stylesheet" href="/partners/partners.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="/"><img src="/assets/app-icon.png" alt="">TwoTake <small>Partners</small></a>
+  <a class="logo" href="/"><img src="/assets/app-icon.png" alt="">TwoTake <small>Creators</small></a>
   <nav><a href="/partners">Program</a></nav>
 </div></header>
 
@@ -21,7 +21,7 @@
     <h2>Open your private dashboard link</h2>
     <p class="muted" style="margin:0" id="gateMsg">You got this link when you applied. Paste it here, or open it directly.</p>
     <input id="gateInput" placeholder="https://…/partners/dashboard#…" autocomplete="off" spellcheck="false">
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="gateBtn">Open dashboard</button><a class="btn ghost" href="/partners">Not a partner yet? Apply</a></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="gateBtn">Open dashboard</button><a class="btn ghost" href="/partners">Not a creator yet? Get your link</a></div>
   </section>
 
   <section id="dash" hidden>
@@ -136,7 +136,7 @@
 
     const banner = $('#statusBanner');
     banner.hidden = c.status === 'active';
-    if (c.status === 'pending') banner.innerHTML = '<span class="pill warn">Waiting for review</span><span>Your link and code already work. We review new partners before the first payout.</span>';
+    if (c.status === 'pending') banner.innerHTML = '<span class="pill warn">Waiting for review</span><span>Your link and code already work. We take a quick look at new creators before the first payout.</span>';
     if (c.status === 'paused') banner.innerHTML = '<span class="pill bad">Paused</span><span>Your code is not earning right now. Email us if you think this is a mistake.</span>';
 
     $('#tClicks').textContent = d.totals.clicks.toLocaleString('en-US');

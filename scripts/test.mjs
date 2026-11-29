@@ -36,8 +36,10 @@ assert.equal(r.status, 201); assert.equal(r.body.handle, 'mayafilms'); assert.eq
 const token = r.body.dashboard.split('#')[1]; assert.ok(token.length > 30); ok('apply returns link, code and private dashboard link');
 assert.deepEqual((await db.query(`select channels from creators where handle = 'mayafilms'`)).rows[0].channels,
   { tiktok: 'maya.films', instagram: 'mayafilms', youtube: 'MayaFilms', other: 'https://maya.example' }); ok('pasted links and @names are reduced to plain usernames per platform');
-assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'X', email: 'x@example.com', handle: 'nochannel' }) })).status, 400);
-assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'X', email: 'x@example.com', handle: 'badname', tiktok: 'not a name!!' }) })).status, 400); ok('at least one platform is required, and a broken username is refused');
+assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ email: 'anyone@example.com', handle: 'justme' }) })).status, 201);
+assert.deepEqual((await db.query(`select name, paypal, channels from creators where handle = 'justme'`)).rows[0], { name: 'justme', paypal: 'anyone@example.com', channels: {} }); ok('anyone can join with just an email and a link name');
+assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ email: 'x@example.com', handle: 'ab' }) })).status, 400);
+assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'X', email: 'x@example.com', handle: 'badname', tiktok: 'not a name!!' }) })).status, 400); ok('a too-short link name or a broken username is refused');
 assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'X', email: 'x@example.com', handle: 'mayafilms', tiktok: 'x' }) })).status, 409); ok('duplicate handle is refused');
 assert.equal((await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'X', email: 'nope', handle: 'someone' }) })).status, 400); ok('bad email is refused');
 await j('/api/apply', { method: 'POST', body: JSON.stringify({ name: 'Diego', email: 'd@example.com', handle: 'diego', youtube: 'https://youtube.com/channel/UCabcdefghij1234567890AB' }) });

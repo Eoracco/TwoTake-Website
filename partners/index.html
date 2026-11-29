@@ -3,26 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Share TwoTake with your audience and earn a cut of every Pro purchase.">
-  <title>TwoTake Partners</title>
+  <meta name="description" content="Anyone can be a TwoTake creator. Share your link and get paid for every Pro purchase made with your code.">
+  <title>TwoTake Creators</title>
   <link rel="icon" href="/assets/app-icon.png">
   <link rel="stylesheet" href="/partners/partners.css">
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="/"><img src="/assets/app-icon.png" alt="">TwoTake <small>Partners</small></a>
+  <a class="logo" href="/"><img src="/assets/app-icon.png" alt="">TwoTake <small>Creators</small></a>
   <nav><a href="/">About the app</a><a href="/partners/dashboard">My dashboard</a></nav>
 </div></header>
 
 <main class="wrap">
   <div class="hero">
     <div>
-      <h1>Film with TwoTake.<br>Get paid when your audience does.</h1>
-      <p class="lead">Get your own link and code. When someone buys TwoTake Pro with your code, you earn a share.</p>
+      <h1>Anyone can be a TwoTake creator.</h1>
+      <p class="lead">No follower count needed. Share your link. Each time someone buys TwoTake Pro with your code, you get paid.</p>
       <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><a class="btn primary" href="#apply">Get my link</a></div>
     </div>
     <div class="panel earn-card">
-      <h3>What you earn</h3>
+      <h3>What you get per sale</h3>
       <div id="earnRows">
         <div class="earn-row"><span>Pro Yearly</span><b class="num">&nbsp;</b></div>
       </div>
@@ -31,42 +31,52 @@
   </div>
 
   <div class="steps">
-    <div class="panel step"><div class="n">1</div><h3>Get your link</h3><p>Fill in the short form below. Your link and code work right away.</p></div>
-    <div class="panel step"><div class="n">2</div><h3>Post about TwoTake</h3><p>Put your link in your bio. Tell viewers to enter your code when they buy Pro.</p></div>
-    <div class="panel step"><div class="n">3</div><h3>Get paid</h3><p id="stepPay">Earnings clear after Apple's refund window, then go to your PayPal.</p></div>
+    <div class="panel step"><div class="n">1</div><h3>Get your link</h3><p>Two fields. Your link and code work right away.</p></div>
+    <div class="panel step"><div class="n">2</div><h3>Share it anywhere</h3><p>Videos, your bio, group chats, friends. Ask people to enter your code when they buy Pro.</p></div>
+    <div class="panel step"><div class="n">3</div><h3>Get paid</h3><p id="stepPay">We pay you by PayPal for every Pro purchase made with your code.</p></div>
   </div>
 
   <div class="panel pad" id="apply">
     <h2>Get your link</h2>
-    <p class="muted" style="margin:6px 0 18px">Takes about a minute.</p>
+    <p class="muted" style="margin:6px 0 18px">Takes about 10 seconds.</p>
     <form id="applyForm" novalidate style="display:grid;gap:14px">
       <div class="form-grid">
-        <div class="f"><label for="fName">Your name</label><input id="fName" name="name" required maxlength="80" autocomplete="name"></div>
-        <div class="f"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" required maxlength="120" autocomplete="email"><span class="hint">We pay to this PayPal email unless you tell us another.</span></div>
+        <div class="f"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com"><span class="hint">We pay to the PayPal account with this email.</span></div>
+        <div class="f"><label for="fHandle">Pick a name for your link</label><input id="fHandle" name="handle" required maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname"><span class="hint" id="linkPrev"></span></div>
       </div>
-      <div class="f"><label for="fHandle">Pick a name for your link</label><input id="fHandle" name="handle" required maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname"><span class="hint" id="linkPrev"></span></div>
-      <fieldset class="where">
-        <legend>Where you post <span class="hint">Add at least one</span></legend>
-        <div class="form-grid three">
-          <div class="f"><label for="fTiktok">TikTok</label><div class="at"><span>@</span><input id="fTiktok" name="tiktok" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username"></div></div>
-          <div class="f"><label for="fInstagram">Instagram</label><div class="at"><span>@</span><input id="fInstagram" name="instagram" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username"></div></div>
-          <div class="f"><label for="fYoutube">YouTube</label><div class="at"><span>@</span><input id="fYoutube" name="youtube" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="channel"></div></div>
+      <details class="more">
+        <summary>Add your name and social accounts <span class="hint">Optional</span></summary>
+        <div style="display:grid;gap:14px;margin-top:14px">
+          <div class="f"><label for="fName">Your name</label><input id="fName" name="name" maxlength="80" autocomplete="name"></div>
+          <div class="form-grid three">
+            <div class="f"><label for="fTiktok">TikTok</label><div class="at"><span>@</span><input id="fTiktok" name="tiktok" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username"></div></div>
+            <div class="f"><label for="fInstagram">Instagram</label><div class="at"><span>@</span><input id="fInstagram" name="instagram" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username"></div></div>
+            <div class="f"><label for="fYoutube">YouTube</label><div class="at"><span>@</span><input id="fYoutube" name="youtube" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="channel"></div></div>
+          </div>
         </div>
-      </fieldset>
+      </details>
       <div class="hp" aria-hidden="true"><label for="fWebsite">Leave this empty</label><input id="fWebsite" name="website" tabindex="-1" autocomplete="off"></div>
       <p class="err" id="applyErr" hidden></p>
-      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit" id="applyBtn">Get my link</button><span class="note">By applying you agree to label sponsored posts (#ad or the platform's paid-partnership tag).</span></div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit" id="applyBtn">Get my link</button><span class="note">If you post about TwoTake, label it as sponsored (#ad or the platform's paid-partnership tag).</span></div>
     </form>
     <div class="done" id="applyDone" hidden>
       <span class="pill good" style="justify-self:start">You're in</span>
-      <h2 id="doneTitle"></h2>
-      <p class="muted" style="margin:0">Your link already works. We review new partners before the first payout.</p>
+      <h2 id="doneTitle">Your link is ready.</h2>
       <div><label>Your link</label><div class="copyrow"><code id="doneLink"></code><button class="btn ghost small" data-copy="#doneLink">Copy</button></div></div>
       <div><label>Your code</label><div class="copyrow"><code id="doneCode" style="font-weight:700;letter-spacing:.06em"></code><button class="btn ghost small" data-copy="#doneCode">Copy</button></div></div>
       <div><label>Your private dashboard</label><div class="copyrow"><code id="doneDash"></code><button class="btn ghost small" data-copy="#doneDash">Copy</button></div>
-        <p class="note" style="margin:8px 0 0"><b>Save this link.</b> It is the only way into your dashboard, and anyone who has it can see your numbers.</p></div>
+        <p class="note" style="margin:8px 0 0"><b>Save this link.</b> It is the only way back to your dashboard, and anyone who has it can see your numbers.</p></div>
       <div><a class="btn primary" id="doneOpen" href="#">Open my dashboard</a></div>
     </div>
+  </div>
+
+  <div class="panel pad faq" style="margin-top:16px">
+    <h2 style="margin-bottom:12px">Good to know</h2>
+    <dl>
+      <dt>Do I need followers?</dt><dd>No. Anyone can join: creators, students, a friend telling friends.</dd>
+      <dt>What exactly pays?</dt><dd>A TwoTake Pro purchase made with your code. Clicks and free downloads show on your dashboard, but they don't pay on their own.</dd>
+      <dt>When do I get paid?</dt><dd id="faqPay">By PayPal, after Apple's refund window has passed.</dd>
+    </dl>
   </div>
 </main>
 
@@ -86,7 +96,7 @@
     }).join('');
     $('#earnNote').innerHTML = (hasPrices ? 'Per sale, based on US prices.' : 'Your share of what TwoTake receives after Apple\'s fee.')
       + (t.viewer_perk ? ` Your viewers also get <b>${esc(t.viewer_perk)}</b> with your code.` : '');
-    $('#stepPay').textContent = `Earnings clear ${t.hold_days} days after purchase, then go to your PayPal once you reach $${t.min_payout}.`;
+    $('#faqPay').textContent = `By PayPal. A sale clears ${t.hold_days} days after purchase, because Apple can refund customers. We pay each month once you have at least $${t.min_payout} cleared.`;
   }).catch(() => { $('#earnRows').innerHTML = '<p class="muted" style="margin:0">A share of every Pro purchase made with your code.</p>'; });
 
   const clean = h => (h || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24);
@@ -113,7 +123,6 @@
     try {
       const r = await api('/api/apply', { body: Object.fromEntries(new FormData(f)) });
       const dash = location.origin + r.dashboard;
-      $('#doneTitle').textContent = `Thanks, ${f.name.value.trim().split(' ')[0]}. You're set up.`;
       $('#doneLink').textContent = r.link; $('#doneCode').textContent = r.code; $('#doneDash').textContent = dash;
       $('#doneOpen').href = r.dashboard;
       f.hidden = true; $('#applyDone').hidden = false; $('#apply').scrollIntoView({ behavior: 'smooth' });
