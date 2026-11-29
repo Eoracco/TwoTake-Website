@@ -29,11 +29,17 @@ async function overview() {
      order by revenue desc, clicks desc, c.created_at desc`,
     [s.hold_days]
   );
+  const videos = await q(
+    `select v.id, v.url, v.platform, v.status, to_char(v.created_at, 'YYYY-MM-DD') as date, c.name, c.handle
+     from videos v join creators c on c.id = v.creator_id
+     order by (v.status = 'pending') desc, v.created_at desc, v.id desc limit 100`
+  );
   const [log] = await q(`select to_char(ts, 'YYYY-MM-DD HH24:MI') as at, ok, detail from sync_log order by id desc limit 1`);
   const [tests] = await q(`select count(*)::int as n from conversions where environment <> 'Production'`);
   return {
     settings: s,
     partners,
+    videos,
     last_sync: log || null,
     test_purchases: tests.n,
     setup: {
@@ -99,6 +105,15 @@ export default handler(async (req, res) => {
           [plan, price, commissionFor(next, plan, Number(price))]
         );
       }
+      break;
+    }
+    case 'videoApprove':
+    case 'videoReject': {
+      const rows = await q(
+        `update videos set status = $2, reviewed_at = now() where id = $1 returning id`,
+        [Number(b.id) || 0, b.action === 'videoApprove' ? 'approved' : 'rejected']
+      );
+      if (!rows[0]) throw new HttpError(404, 'No such video.');
       break;
     }
     case 'sync': result = { sync: await syncDownloads() }; break;

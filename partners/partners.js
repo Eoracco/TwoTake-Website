@@ -39,7 +39,8 @@
   /** One-series bar chart with a hover tooltip. `pendingTail` draws the last N bars as "still coming in". */
   function bars(host, values, labels, color, pendingTail = 0) {
     const box = $('.svgbox', host), tip = $('.tip', host);
-    const W = 480, H = 170, L = 30, B = 22, T = 8, n = values.length;
+    // Draw at the panel's real width so text stays the same size on wide and narrow screens.
+    const W = Math.max(300, Math.round(box.clientWidth) || 480), H = 190, L = 30, B = 22, T = 8, n = values.length;
     const max = Math.max(...values, 0), step = niceStep(max), top = Math.max(step, Math.ceil(max / step) * step);
     const y = v => T + (H - T - B) * (1 - v / top), bw = (W - L) / n, gap = Math.min(2, bw * 0.25);
     let g = '';

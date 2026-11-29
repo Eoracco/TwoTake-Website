@@ -27,6 +27,7 @@
     <nav class="tabs2" id="tabs" aria-label="后台分区">
       <button data-t="home" aria-pressed="true">总览</button>
       <button data-t="partners">网红<span class="count" id="cPending"></span></button>
+      <button data-t="videos">视频<span class="count" id="cVideos"></span></button>
       <button data-t="pay">打款<span class="count" id="cPay"></span></button>
       <button data-t="settings">设置<span class="count" id="cSetup"></span></button>
     </nav>
@@ -53,6 +54,7 @@
           <li><span><span class="what">把申请页发给网红</span><span class="how">对方填名字和账号名，马上拿到自己的链接和创作者码。</span>
             <div class="copyrow" style="max-width:440px"><code id="applyUrl"></code><button class="btn ghost small" data-copy="#applyUrl" data-done="已复制">复制</button></div></span></li>
           <li><span><span class="what">到「网红」里点「通过」</span><span class="how">没通过之前，对方的链接和码也能用，佣金照常记账，只是不会出现在打款名单里。</span></span></li>
+          <li><span><span class="what">在「视频」里看网红发了什么</span><span class="how">网红发了视频会把链接贴到自己的后台，你点开看一眼，点通过或不通过。</span></span></li>
           <li><span><span class="what">每月到「打款」里看该付谁、付多少</span><span class="how">观众用网红的码买 Pro 后，佣金自动记账。过了等待期才能付，这是为了防退款。你在 PayPal 付完，回来点「标记已付」。</span></span></li>
         </ol>
         <p class="note" style="margin:16px 0 0"><b>想先试一下？</b>自己去申请页用另一个邮箱申请一个测试账号，回来点「通过」，再打开申请成功页上的后台链接，就能看到网红看到的画面。<br><b>注意：</b>带创作者码输入框的新版 App 上架之后，这里才会开始有成交和佣金。在那之前只有点击数。</p>
@@ -67,6 +69,15 @@
         <div id="newLink" hidden style="margin-top:14px"><label id="newLinkFor"></label><div class="copyrow"><code id="newLinkUrl"></code><button class="btn ghost small" data-copy="#newLinkUrl" data-done="已复制">复制</button></div><p class="note" style="margin:6px 0 0">把这条链接发给对方。旧链接已经失效。</p></div>
       </div>
       <p class="note" style="margin:0"><b>通过</b>：对方进入打款名单。<b>暂停</b>：对方的码不再记佣金，链接仍然能跳到 App Store。<b>重发后台链接</b>：对方弄丢了后台链接时用，会生成一条新的。</p>
+    </div>
+
+    <!-- 视频 -->
+    <div class="tabpane" id="t-videos" hidden>
+      <div class="panel pad">
+        <div class="toolbar"><h2>网红提交的视频</h2><span class="note">等你看的排在最前面</span></div>
+        <div class="tbl"><table><thead><tr><th>网红</th><th>平台</th><th>视频</th><th>提交日期</th><th></th></tr></thead><tbody id="videoRows"></tbody></table></div>
+      </div>
+      <p class="note" style="margin:0">点链接打开视频看一眼，再点<b>通过</b>或<b>不通过</b>。这只是让你了解网红发了什么，结果会显示在对方的后台，不影响佣金。</p>
     </div>
 
     <!-- 打款 -->
@@ -214,11 +225,14 @@
     // tab badges
     $('#cPending').textContent = pending.length || '';
     $('#cPay').textContent = payable.length || '';
+    const newVideos = d.videos.filter(v => v.status === 'pending');
+    $('#cVideos').textContent = newVideos.length || '';
     $('#cSetup').textContent = open || '';
 
     // what needs doing now
     const jobs = [];
     if (pending.length) jobs.push(`<li><span><b>${pending.length} 位网红</b>申请了，等你审核</span><button class="btn primary small" data-go="partners">去审核</button></li>`);
+    if (newVideos.length) jobs.push(`<li><span><b>${newVideos.length} 条视频</b>等你看</span><button class="btn primary small" data-go="videos">去看</button></li>`);
     if (payable.length) jobs.push(`<li><span>有 <b class="money">${money(payTotal)}</b> 可以付给 <b>${payable.length} 位网红</b></span><button class="btn primary small" data-go="pay">去打款</button></li>`);
     if (open) jobs.push(`<li><span>还有 <b>${open} 项设置</b>没完成</span><button class="btn ghost small" data-go="settings">去设置</button></li>`);
     if (!ps.length) jobs.push(`<li><span>还没有网红。把申请页发给第一位：<b>${esc(site)}/partners</b></span><button class="btn ghost small" data-copy="#applyUrl" data-done="已复制">复制链接</button></li>`);
@@ -244,6 +258,17 @@
         <td class="r num">${money(p.revenue)}</td><td class="r num money" style="font-weight:600">${money(p.commission)}</td>
         <td class="acts"><button class="btn ${main[2]} small" data-act="${main[0]}" data-h="${esc(p.handle)}">${main[1]}</button><button class="btn ghost small" data-act="newLink" data-h="${esc(p.handle)}" data-n="${esc(p.name)}">重发后台链接</button></td></tr>`;
     }).join('') || `<tr><td colspan="8" class="muted" style="white-space:normal">还没有人申请。把申请页发给网红：${esc(site)}/partners</td></tr>`;
+
+    // videos
+    const SITE_NAME = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', x: 'X', threads: 'Threads', facebook: 'Facebook' };
+    $('#videoRows').innerHTML = d.videos.map(v => {
+      const state = v.status === 'pending'
+        ? `<button class="btn primary small" data-act="videoApprove" data-id="${v.id}">通过</button><button class="btn ghost small" data-act="videoReject" data-id="${v.id}">不通过</button>`
+        : `<span class="pill ${v.status === 'approved' ? 'good' : 'gray'}">${v.status === 'approved' ? '已通过' : '未通过'}</span>`;
+      return `<tr><td><b>${esc(v.name)}</b> <span class="note">@${esc(v.handle)}</span></td><td>${SITE_NAME[v.platform] || esc(v.platform)}</td>
+        <td style="max-width:320px;overflow:hidden;text-overflow:ellipsis"><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.url.replace(/^https:\/\/(www\.)?/, ''))}</a></td>
+        <td>${esc(v.date)}</td><td class="acts">${state}</td></tr>`;
+    }).join('') || '<tr><td colspan="5" class="muted" style="white-space:normal">还没有人提交视频。网红发了视频后，会在自己的后台把链接贴上来。</td></tr>';
 
     // payouts
     const owed = ps.filter(p => p.due > 0);
@@ -285,12 +310,14 @@
       return;
     }
     armed = null; b.disabled = true;
-    const r = await call({ action: act, handle });
+    const r = await call({ action: act, handle, id: b.dataset.id });
     if (!r) return;
     if (act === 'markPaid') toast(`已记录：付给 ${b.dataset.n} ${money(r.paid)}`);
     if (act === 'approve') toast('已通过');
     if (act === 'pause') toast('已暂停，对方的码不再记佣金');
     if (act === 'resume') toast('已恢复');
+    if (act === 'videoApprove') toast('已通过');
+    if (act === 'videoReject') toast('已标记为不通过');
     if (act === 'newLink') { $('#newLink').hidden = false; $('#newLinkFor').textContent = `${b.dataset.n} 的新后台链接`; $('#newLinkUrl').textContent = r.dashboard; }
   });
 

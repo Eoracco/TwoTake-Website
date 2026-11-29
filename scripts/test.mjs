@@ -127,6 +127,22 @@ a = await admin({ action: 'pause', handle: 'diego' }); assert.equal((await j('/a
 a = await admin({ action: 'newLink', handle: 'mayafilms' }); assert.match(a.body.dashboard, /dashboard#/);
 assert.equal((await me()).status, 401); ok('a new dashboard link retires the old one');
 
+// --- creators submit the videos they posted; the owner reviews them
+const freshToken = a.body.dashboard.split('#')[1];
+const mine = (body) => j('/api/me', { method: body ? 'POST' : 'GET', headers: { Authorization: `Bearer ${freshToken}` }, body: body && JSON.stringify(body) });
+r = await mine({ url: 'https://www.tiktok.com/@maya.films/video/7301234567890123456?lang=en#share' });
+assert.equal(r.status, 200); assert.deepEqual(r.body.videos.map(v => [v.platform, v.status]), [['tiktok', 'pending']]);
+assert.equal((await mine({ url: 'https://www.tiktok.com/@maya.films/video/7301234567890123456?lang=en' })).status, 409);
+assert.equal((await mine({ url: 'https://youtu.be/dQw4w9WgXcQ' })).body.videos[0].platform, 'youtube'); ok('a creator can add video links; the same link twice is refused');
+for (const bad of ['http://www.tiktok.com/@x/video/1', 'https://evil.example/tiktok.com/video', 'https://faketiktok.com/@x/video/1', 'javascript:alert(1)', 'not a link', 'https://youtube.com'])
+  assert.equal((await mine({ url: bad })).status, 400, bad);
+ok('only https links to the known video sites are accepted');
+a = await admin(); assert.equal(a.body.videos.length, 2); assert.equal(a.body.videos[0].name, 'Maya Lin');
+a = await admin({ action: 'videoApprove', id: a.body.videos.find(v => v.platform === 'tiktok').id });
+a = await admin({ action: 'videoReject', id: a.body.videos.find(v => v.platform === 'youtube').id });
+assert.deepEqual((await mine()).body.videos.map(v => [v.platform, v.status]).sort(), [['tiktok', 'approved'], ['youtube', 'rejected']]);
+assert.equal((await admin({ action: 'videoApprove', id: 99999 })).status, 404); ok('the owner approves or declines each video and the creator sees the result');
+
 // --- admin sign-in the way the page does it: hashed, any characters, stray spaces ignored
 const { createHash } = await import('node:crypto');
 const asPage = text => 'sha256:' + createHash('sha256').update(text.normalize('NFC').trim()).digest('hex');

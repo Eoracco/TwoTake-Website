@@ -69,6 +69,8 @@ nav a:hover { color: #000; }
   transition: background .2s ease, transform .2s ease;
 }
 .nav-download { padding: 8px 16px; }
+.nav-partners { padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(189, 141, 44, .5); color: #8a6414 !important; font-weight: 600; transition: background .2s ease; }
+.nav-partners:hover { background: rgba(189, 141, 44, .12); }
 .primary-button { min-height: 48px; padding: 0 24px; font-size: 16px; }
 .nav-download:hover, .primary-button:hover { background: var(--blue-hover); transform: translateY(-1px); }
 .text-link { color: var(--blue); font-size: 16px; font-weight: 550; text-decoration: none; }
@@ -414,8 +416,9 @@ nav a:hover { color: #000; }
   .brand { font-size: 16px; }
   .brand img { width: 30px; height: 30px; }
   nav { gap: 12px; }
-  nav > a:not(.nav-download) { display: none; }
+  nav > a:not(.nav-download):not(.nav-partners) { display: none; }
   .nav-download { padding: 7px 13px; font-size: 12px; }
+  .nav-partners { padding: 6px 11px; font-size: 12px; }
   .white-hero { min-height: 930px; padding: 78px 18px 70px; }
   .white-hero h1 { font-size: clamp(58px, 18vw, 82px); }
   .hero-lede { max-width: 440px; margin-top: 27px; font-size: 19px; }
@@ -496,3 +499,12 @@ nav a:hover { color: #000; }
   .pain-panel { width: 100%; height: auto; min-height: 420px; transform: none !important; opacity: 1 !important; }
   .pain-progress { display: none; }
 }
+
+/* For creators: the way into TwoTake Partners */
+.creator-band { padding: 0 0 56px; background: var(--white); }
+.creator-card { display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; padding: 44px 48px; border-radius: var(--radius); background: var(--surface); }
+.creator-card > div { flex: 1 1 420px; min-width: 0; }
+.creator-card .eyebrow { margin-bottom: 10px; }
+.creator-card h2 { margin: 0; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; }
+.creator-card p:not(.eyebrow) { margin: 12px 0 0; color: var(--muted); font-size: 18px; max-width: 34em; }
+@media (max-width: 680px) { .creator-card { padding: 30px 24px; } .creator-band { padding-bottom: 36px; } }

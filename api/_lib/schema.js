@@ -1,6 +1,6 @@
 import { q } from './db.js';
 
-const VERSION = 2;
+const VERSION = 3;
 
 const STATEMENTS = [
   `create table if not exists settings (key text primary key, value jsonb not null)`,
@@ -67,6 +67,17 @@ const STATEMENTS = [
   `create index if not exists conversions_original on conversions (original_transaction_id)`,
   // v2: where a creator posts, e.g. {"tiktok":"maya","youtube":"mayafilms"}
   `alter table creators add column if not exists channels jsonb`,
+  // v3: videos a creator posted about TwoTake, submitted for the owner to look at
+  `create table if not exists videos (
+     id serial primary key,
+     creator_id int not null references creators(id),
+     url text not null,
+     platform text not null,
+     status text not null default 'pending',
+     created_at timestamptz not null default now(),
+     reviewed_at timestamptz,
+     unique (creator_id, url)
+   )`,
   `create table if not exists sync_log (
      id serial primary key,
      ts timestamptz not null default now(),

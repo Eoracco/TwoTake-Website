@@ -18,8 +18,8 @@
   <div class="hero">
     <div>
       <h1>Film with TwoTake.<br>Get paid when your audience does.</h1>
-      <p class="lead">Share your own link and code. Every time someone buys TwoTake Pro with your code, you earn a cut, paid out monthly. Your dashboard shows clicks, downloads and earnings.</p>
-      <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><a class="btn primary" href="#apply">Apply in 1 minute</a></div>
+      <p class="lead">Get your own link and code. When someone buys TwoTake Pro with your code, you earn a share.</p>
+      <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><a class="btn primary" href="#apply">Get my link</a></div>
     </div>
     <div class="panel earn-card">
       <h3>What you earn</h3>
@@ -31,21 +31,20 @@
   </div>
 
   <div class="steps">
-    <div class="panel step"><div class="n">1</div><h3>Apply</h3><p>Tell us where you post. You get your link, code and dashboard right away.</p></div>
-    <div class="panel step"><div class="n">2</div><h3>Share your link and code</h3><p>Put the link in your bio and descriptions. Ask viewers to enter your code in TwoTake when they buy Pro.</p></div>
-    <div class="panel step"><div class="n">3</div><h3>Get paid monthly</h3><p id="stepPay">Earnings clear after Apple's refund window, then go to your PayPal.</p></div>
+    <div class="panel step"><div class="n">1</div><h3>Get your link</h3><p>Fill in the short form below. Your link and code work right away.</p></div>
+    <div class="panel step"><div class="n">2</div><h3>Post about TwoTake</h3><p>Put your link in your bio. Tell viewers to enter your code when they buy Pro.</p></div>
+    <div class="panel step"><div class="n">3</div><h3>Get paid</h3><p id="stepPay">Earnings clear after Apple's refund window, then go to your PayPal.</p></div>
   </div>
 
   <div class="panel pad" id="apply">
-    <h2>Apply to TwoTake Partners</h2>
-    <p class="muted" style="margin:6px 0 18px">You get your link, code and dashboard as soon as you submit.</p>
+    <h2>Get your link</h2>
+    <p class="muted" style="margin:6px 0 18px">Takes about a minute.</p>
     <form id="applyForm" novalidate style="display:grid;gap:14px">
       <div class="form-grid">
         <div class="f"><label for="fName">Your name</label><input id="fName" name="name" required maxlength="80" autocomplete="name"></div>
-        <div class="f"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" required maxlength="120" autocomplete="email"></div>
-        <div class="f"><label for="fHandle">Name for your TwoTake link</label><input id="fHandle" name="handle" required maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname"><span class="hint">Letters and numbers only. This becomes your link and your code.</span></div>
-        <div class="f"><label for="fNiche">What you make</label><select id="fNiche" name="niche"><option>Talking-head / tips</option><option>Vlog &amp; travel</option><option>Fitness</option><option>Filmmaking &amp; gear</option><option>Small business</option><option>Other</option></select></div>
+        <div class="f"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" required maxlength="120" autocomplete="email"><span class="hint">We pay to this PayPal email unless you tell us another.</span></div>
       </div>
+      <div class="f"><label for="fHandle">Pick a name for your link</label><input id="fHandle" name="handle" required maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname"><span class="hint" id="linkPrev"></span></div>
       <fieldset class="where">
         <legend>Where you post <span class="hint">Add at least one</span></legend>
         <div class="form-grid three">
@@ -53,18 +52,13 @@
           <div class="f"><label for="fInstagram">Instagram</label><div class="at"><span>@</span><input id="fInstagram" name="instagram" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username"></div></div>
           <div class="f"><label for="fYoutube">YouTube</label><div class="at"><span>@</span><input id="fYoutube" name="youtube" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="channel"></div></div>
         </div>
-        <div class="f"><label for="fOther">Anywhere else <span class="hint">Optional. X, Threads, Facebook, a website…</span></label><input id="fOther" name="other" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste a link"></div>
       </fieldset>
-      <div class="form-grid">
-        <div class="f"><label for="fPaypal">PayPal email for payouts</label><input id="fPaypal" name="paypal" type="email" maxlength="120" placeholder="Same as email if left empty"></div>
-      </div>
       <div class="hp" aria-hidden="true"><label for="fWebsite">Leave this empty</label><input id="fWebsite" name="website" tabindex="-1" autocomplete="off"></div>
-      <div class="f"><label>Your link and code</label><div class="linkprev" id="linkPrev"></div></div>
       <p class="err" id="applyErr" hidden></p>
-      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit" id="applyBtn">Submit application</button><span class="note">By applying you agree to label sponsored posts (#ad or the platform's paid-partnership tag).</span></div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit" id="applyBtn">Get my link</button><span class="note">By applying you agree to label sponsored posts (#ad or the platform's paid-partnership tag).</span></div>
     </form>
     <div class="done" id="applyDone" hidden>
-      <span class="pill good" style="justify-self:start">Application received</span>
+      <span class="pill good" style="justify-self:start">You're in</span>
       <h2 id="doneTitle"></h2>
       <p class="muted" style="margin:0">Your link already works. We review new partners before the first payout.</p>
       <div><label>Your link</label><div class="copyrow"><code id="doneLink"></code><button class="btn ghost small" data-copy="#doneLink">Copy</button></div></div>
@@ -98,7 +92,7 @@
   const clean = h => (h || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24);
   const preview = () => {
     const h = clean($('#fHandle').value) || 'yourname';
-    $('#linkPrev').innerHTML = `${SITE}/@${h}<span style="color:var(--faint)">&nbsp;·&nbsp;code</span>&nbsp;<b>${h.toUpperCase()}</b>`;
+    $('#linkPrev').innerHTML = `Letters and numbers only. Your link: <b>${SITE}/@${h}</b> · your code: <b>${h.toUpperCase()}</b>`;
   };
   $('#fHandle').addEventListener('input', preview); preview();
   $('#fHandle').addEventListener('blur', e => { e.target.value = clean(e.target.value); });
@@ -124,7 +118,7 @@
       $('#doneOpen').href = r.dashboard;
       f.hidden = true; $('#applyDone').hidden = false; $('#apply').scrollIntoView({ behavior: 'smooth' });
     } catch (x) {
-      err.textContent = x.message; err.hidden = false; btn.disabled = false; btn.textContent = 'Submit application';
+      err.textContent = x.message; err.hidden = false; btn.disabled = false; btn.textContent = 'Get my link';
     }
   });
 })();

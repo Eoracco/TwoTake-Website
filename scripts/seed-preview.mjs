@@ -1,6 +1,7 @@
 // Fills the local preview with example partners so the pages can be looked at. Never runs in production.
 import { start } from './dev.mjs';
 const { db, signJWS, url } = await start(4173);
+const url0 = url;
 const post = (p, body, headers = {}) => fetch(url + p, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) }).then(r => r.json());
 const adm = body => post('/api/admin', body, { Authorization: 'Bearer dev-password' });
 await fetch(url + '/api/admin', { headers: { Authorization: 'Bearer dev-password' } });
@@ -28,6 +29,9 @@ for (const [h, count] of [['mayafilms', 8], ['diegoshoots', 8], ['priyafit', 3]]
     await db.query(`update conversions set purchased_at = now() - make_interval(days => $2) where transaction_id = $1`, [String(t), age]);
   }
 }
+for (const [h, url] of [['mayafilms', 'https://www.tiktok.com/@maya.films/video/7301234567890123456'], ['mayafilms', 'https://www.youtube.com/shorts/aB3dEfGhIjK'], ['diegoshoots', 'https://www.instagram.com/reel/C9xYzAbCdEf/']])
+  await fetch(url0 + '/api/me', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tokens[h].split('#')[1] }, body: JSON.stringify({ url }) });
+await adm({ action: 'videoApprove', id: 1 });
 await db.query(`insert into payouts (creator_id, amount_usd, paid_at) values ($1, 20.82, now() - interval '27 days')`, [ids.mayafilms]);
 await db.query(`update conversions set payout_id = (select max(id) from payouts) where creator_id = $1 and purchased_at < now() - interval '58 days'`, [ids.mayafilms]);
 console.log(`Preview ready: ${url}/partners`);

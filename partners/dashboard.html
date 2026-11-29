@@ -46,9 +46,16 @@
       <div class="panel tile"><span class="k">You earned</span><span class="v num money" id="tEarn">–</span><span class="src" id="tEarnSrc"></span></div>
     </div>
 
-    <div class="charts">
-      <div class="panel chart" id="cClicks"><header><h3>Link clicks per day</h3><span class="note" id="cClicksSum"></span></header><div class="svgbox"></div><div class="tip"></div></div>
-      <div class="panel chart" id="cDl"><header><h3>Downloads per day</h3><span class="note">Last 2 days still coming in</span></header><div class="svgbox"></div><div class="tip"></div></div>
+    <div class="panel chart" id="cClicks" style="margin-bottom:16px"><header><h3>Link clicks per day</h3><span class="note" id="cClicksSum"></span></header><div class="svgbox"></div><div class="tip"></div></div>
+
+    <div class="panel pad" style="margin-bottom:16px">
+      <div class="toolbar"><h2>Your videos</h2><span class="note">Add each video you post about TwoTake so we can see it.</span></div>
+      <form id="videoForm" class="copyrow" style="margin:0 0 6px;padding:8px 8px 8px 14px" novalidate>
+        <input id="videoUrl" style="flex:1;min-width:0;border:0;background:transparent;padding:6px 0" placeholder="Paste the link to your video" aria-label="Link to your video" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <button class="btn primary small" type="submit" id="videoBtn">Add video</button>
+      </form>
+      <p class="err" id="videoErr" hidden style="margin:0 0 6px"></p>
+      <div class="tbl"><table><tbody id="videoRows"></tbody></table></div>
     </div>
 
     <div class="two">
@@ -61,16 +68,13 @@
         <div><span class="note">Ready for next payout</span><div class="big num" id="balReady">–</div></div>
         <div class="kv"><span class="muted">Clearing (refund window)</span><b class="num" id="balPending">–</b></div>
         <div class="kv"><span class="muted">Paid to date</span><b class="num" id="balPaid">–</b></div>
-        <p class="note" style="margin:0" id="payNote"></p>
         <div class="tbl" id="payTbl" hidden><table><thead><tr><th>Paid</th><th class="r">Amount</th></tr></thead><tbody id="paidRows"></tbody></table></div>
       </div>
     </div>
 
-    <div class="kit">
-      <div class="panel"><h3>The hook that works</h3><p>Film one take, then show the vertical and the wide version side by side: "I only filmed this once."</p></div>
-      <div class="panel"><h3>How we count</h3><p>Clicks are live. Downloads come from Apple once a day, about 2 days late, and only from people who share analytics, so they run low. Purchases with your code are always counted.</p></div>
-      <div class="panel"><h3>Keep it honest</h3><p>Label sponsored posts with #ad or the platform's paid-partnership tag. Don't buy with your own code.</p></div>
-    </div>
+    <details class="panel pad" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">How we count, and when you get paid</summary>
+      <p class="muted" style="margin:10px 0 0;font-size:14px">Clicks are live. Downloads come from Apple once a day, about 2 days late, and only from people who share analytics, so they run low. A sale counts when the buyer enters your code in TwoTake before buying Pro. <span id="payNote"></span> Label sponsored posts with #ad or the platform's paid-partnership tag, and don't buy with your own code.</p>
+    </details>
   </section>
 </main>
 
@@ -112,9 +116,18 @@
     let d;
     try { d = await api(`/api/me?days=${days}`, { token }); }
     catch (e) {
-      if (e.status === 401) { store.set(''); return gate(e.message); }
+      if (e.status === 401) store.set('');
       return gate(e.message);
     }
+    render(d);
+  }
+
+  // Adds a video, then redraws with the fresh list. Errors go back to the form.
+  async function submitVideo(url) {
+    render(await api(`/api/me?days=${days}`, { token, body: { url } }));
+  }
+
+  function render(d) {
     $('#gate').hidden = true; $('#dash').hidden = false;
     const c = d.creator, t = d.terms;
     $('#hello').textContent = `Hi ${c.name.split(' ')[0]}`;
@@ -133,11 +146,10 @@
     $('#tEarn').textContent = money(d.totals.earned);
     $('#tEarnSrc').textContent = `Last ${d.days} days`;
 
-    const labels = d.series.map(r => day(r.day)), clicks = d.series.map(r => r.clicks), dls = d.series.map(r => r.downloads);
+    const labels = d.series.map(r => day(r.day)), clicks = d.series.map(r => r.clicks);
     const peak = Math.max(...clicks);
     $('#cClicksSum').textContent = peak ? `Peak ${peak} on ${labels[clicks.indexOf(peak)]}` : 'No clicks yet';
     bars($('#cClicks'), clicks, labels, 'var(--blue)');
-    bars($('#cDl'), dls, labels, 'var(--gold-bar)', 2);
 
     $('#convRows').innerHTML = d.conversions.map(x =>
       `<tr><td>${day(x.date)}</td><td>${PLAN[x.plan] || esc(x.plan)}</td><td class="r num">${x.status === 'trial' ? '<span class="faint">when they pay</span>' : money(x.commission)}</td><td>${status(x)}</td></tr>`
@@ -147,9 +159,26 @@
     $('#balPending').textContent = money(d.balance.pending);
     $('#balPaid').textContent = money(d.balance.paid);
     $('#payNote').textContent = `Earnings clear ${t.hold_days} days after purchase, because Apple can refund customers. We pay by PayPal each month once you have at least $${t.min_payout} cleared.`;
+
+    const SITE_NAME = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', x: 'X', threads: 'Threads', facebook: 'Facebook' };
+    const VSTATE = { pending: ['warn', 'In review'], approved: ['good', 'Approved'], rejected: ['gray', 'Not approved'] };
+    $('#videoRows').innerHTML = d.videos.map(v => {
+      const [cls, label] = VSTATE[v.status] || ['gray', v.status];
+      return `<tr><td>${SITE_NAME[v.platform] || 'Video'}</td><td style="max-width:0;width:100%;overflow:hidden;text-overflow:ellipsis"><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.url.replace(/^https:\/\/(www\.)?/, ''))}</a></td><td class="faint">${day(v.date)}</td><td class="r"><span class="pill ${cls}">${label}</span></td></tr>`;
+    }).join('') || '<tr><td class="muted" style="white-space:normal">No videos yet. After you post, paste the link above.</td></tr>';
     $('#payTbl').hidden = !d.payouts.length;
     $('#paidRows').innerHTML = d.payouts.map(p => `<tr><td>${day(p.date)}</td><td class="r num">${money(p.amount)}</td></tr>`).join('');
   }
+
+  $('#videoForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const input = $('#videoUrl'), err = $('#videoErr'), btn = $('#videoBtn');
+    if (!input.value.trim()) return input.focus();
+    err.hidden = true; btn.disabled = true;
+    try { await submitVideo(input.value.trim()); input.value = ''; TT.toast('Video added'); }
+    catch (x) { err.textContent = x.message; err.hidden = false; }
+    btn.disabled = false;
+  });
 
   $('#range').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
