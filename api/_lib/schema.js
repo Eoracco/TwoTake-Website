@@ -74,6 +74,19 @@ const STATEMENTS = [
    )`,
 ];
 
+let ready = false;
+
+/**
+ * Makes sure the tables exist before a function touches them, so the public
+ * pages work from the first request instead of waiting for an admin sign-in.
+ * Once a running instance has checked, later calls cost nothing.
+ */
+export async function ensureSchema() {
+  if (ready) return;
+  await migrate();
+  ready = true;
+}
+
 /** Creates the tables on first use. Cheap to call: one query when already set up. */
 export async function migrate() {
   try {

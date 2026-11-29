@@ -7,6 +7,7 @@ import { handler, send, query, readBody, HttpError, cleanHandle } from './_lib/h
 import { getSettings, BUNDLE_ID, PRODUCTS } from './_lib/settings.js';
 import { verifyAppleJWS } from './_lib/apple-jws.js';
 import { recordTransaction } from './_lib/ledger.js';
+import { ensureSchema } from './_lib/schema.js';
 
 const WINDOW_MS = 72 * 3600 * 1000; // a code only counts for a purchase made in the last 3 days
 
@@ -18,6 +19,7 @@ async function creatorFor(code) {
 }
 
 export default handler(async (req, res) => {
+  await ensureSchema();
   if (req.method === 'GET') {
     const c = await creatorFor(query(req).code);
     return send(res, 200, c ? { valid: true, name: c.name } : { valid: false });

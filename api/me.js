@@ -3,10 +3,12 @@ import { q } from './_lib/db.js';
 import { handler, send, query, bearer, sha256, HttpError } from './_lib/http.js';
 import { getSettings, publicTerms, SITE } from './_lib/settings.js';
 import { balances } from './_lib/ledger.js';
+import { ensureSchema } from './_lib/schema.js';
 
 export default handler(async (req, res) => {
   const token = bearer(req);
   if (!token) throw new HttpError(401, 'Open your private dashboard link.');
+  await ensureSchema();
   const [me] = await q(`select id, handle, code, name, status from creators where token_hash = $1`, [sha256(token)]);
   if (!me) throw new HttpError(401, 'This dashboard link is no longer valid. Ask us for a new one.');
 

@@ -2,6 +2,7 @@
 import { q } from './_lib/db.js';
 import { query, ipHash, isBot, cleanHandle } from './_lib/http.js';
 import { APP_ID } from './_lib/settings.js';
+import { ensureSchema } from './_lib/schema.js';
 
 const STORE = `https://apps.apple.com/app/apple-store/id${APP_ID}`;
 
@@ -9,6 +10,7 @@ export default async function go(req, res) {
   const handle = cleanHandle(query(req).h || decodeURIComponent(req.url.split('?')[0]).split('@')[1]);
   let dest = STORE;
   try {
+    await ensureSchema();
     const rows = handle ? await q(`select id from creators where handle = $1`, [handle]) : [];
     if (rows[0]) {
       // Apple attributes the download to this campaign token. The provider token is required for that.

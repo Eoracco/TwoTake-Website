@@ -6,9 +6,11 @@ import { handler, send, readBody, HttpError } from './_lib/http.js';
 import { getSettings, BUNDLE_ID } from './_lib/settings.js';
 import { verifyAppleJWS } from './_lib/apple-jws.js';
 import { recordTransaction, refundTransaction } from './_lib/ledger.js';
+import { ensureSchema } from './_lib/schema.js';
 
 export default handler(async (req, res) => {
   if (req.method !== 'POST') throw new HttpError(405, 'Method not allowed');
+  await ensureSchema();
   const { signedPayload } = await readBody(req);
   const note = verifyAppleJWS(signedPayload);
   const data = note.data || {};

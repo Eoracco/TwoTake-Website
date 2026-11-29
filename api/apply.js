@@ -4,12 +4,14 @@ import { randomBytes } from 'node:crypto';
 import { q } from './_lib/db.js';
 import { handler, send, readBody, HttpError, sha256, ipHash, cleanHandle } from './_lib/http.js';
 import { getSettings, publicTerms, SITE } from './_lib/settings.js';
+import { ensureSchema } from './_lib/schema.js';
 
 const RESERVED = new Set(['admin', 'api', 'partners', 'twotake', 'apple', 'support', 'privacy', 'app']);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const clip = (s, n) => String(s ?? '').trim().slice(0, n);
 
 export default handler(async (req, res) => {
+  await ensureSchema();
   if (req.method === 'GET') return send(res, 200, publicTerms(await getSettings()));
   if (req.method !== 'POST') throw new HttpError(405, 'Method not allowed');
 

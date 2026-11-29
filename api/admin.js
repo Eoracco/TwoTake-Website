@@ -2,7 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { q } from './_lib/db.js';
 import { handler, send, readBody, bearer, sameSecret, sha256, HttpError, cleanHandle } from './_lib/http.js';
-import { migrate } from './_lib/schema.js';
+import { ensureSchema } from './_lib/schema.js';
 import { getSettings, saveSettings, commissionFor, SITE } from './_lib/settings.js';
 import { markPaid } from './_lib/ledger.js';
 import { syncDownloads, ascConfigured } from './_lib/asc.js';
@@ -49,7 +49,7 @@ async function overview() {
 export default handler(async (req, res) => {
   if (!process.env.ADMIN_PASSWORD) throw new HttpError(503, 'Set ADMIN_PASSWORD in Vercel, then redeploy.');
   if (!sameSecret(bearer(req), process.env.ADMIN_PASSWORD)) throw new HttpError(401, 'Wrong password.');
-  await migrate();
+  await ensureSchema();
 
   if (req.method === 'GET') return send(res, 200, await overview());
   if (req.method !== 'POST') throw new HttpError(405, 'Method not allowed');

@@ -20,9 +20,13 @@ const tx = (over = {}) => ({
   price: 29990, currency: 'USD', signedDate: NOW, ...over,
 });
 
-// --- admin sets things up
+// --- a brand-new database: public pages must work before the owner ever signs in
+assert.equal((await j('/api/apply')).status, 200);
+assert.equal((await j('/@anyone', { headers: { 'User-Agent': 'Mozilla/5.0 Safari' } })).status, 302); ok('public pages create the tables on the first request');
+
+// --- admin
 assert.equal((await j('/api/admin')).status, 401); ok('admin needs the password');
-let a = await admin(); assert.equal(a.status, 200); assert.deepEqual(a.body.partners, []); ok('first admin load creates the tables');
+let a = await admin(); assert.equal(a.status, 200); assert.deepEqual(a.body.partners, []); ok('admin signs in to an empty program');
 
 // --- apply
 let r = await j('/api/apply'); assert.equal(r.body.plans[0].pct, 40); assert.equal(r.body.plans[0].example, null); ok('public terms show percentages before prices are set');
