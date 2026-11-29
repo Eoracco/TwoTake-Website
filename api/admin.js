@@ -10,7 +10,7 @@ import { syncDownloads, ascConfigured } from './_lib/asc.js';
 async function overview() {
   const s = await getSettings();
   const partners = await q(
-    `select c.handle, c.name, c.email, c.paypal, c.channel, c.niche, c.status,
+    `select c.handle, c.name, c.email, c.paypal, c.channel, c.channels, c.niche, c.status,
        to_char(c.created_at, 'YYYY-MM-DD') as joined,
        (select count(*) from clicks k where k.creator_id = c.id and not k.is_bot and k.day >= current_date - 29)::int as clicks,
        coalesce((select sum(d.count) from downloads_daily d where d.creator_id = c.id and d.day >= current_date - 29), 0)::int as downloads,

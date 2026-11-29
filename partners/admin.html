@@ -139,6 +139,21 @@
   const ERR = { 'Wrong password.': '密码不对。请确认输入法是英文、大小写一致。如果还是不行，去 Vercel 把 ADMIN_PASSWORD 重新填一次再重新部署。', 'Set ADMIN_PASSWORD in Vercel, then redeploy.': '还没设置管理员密码：在 Vercel 的环境变量里加 ADMIN_PASSWORD，然后重新部署。', 'Nothing has cleared for this partner yet.': '这位网红还没有过了等待期的佣金。' };
   const zh = m => ERR[m] || m;
 
+  // Where a creator posts, as links the owner can open to check the account.
+  const SOCIAL = {
+    tiktok: ['TikTok', v => 'https://www.tiktok.com/@' + v],
+    instagram: ['Instagram', v => 'https://www.instagram.com/' + v],
+    youtube: ['YouTube', v => 'https://www.youtube.com/' + (v.startsWith('channel/') ? v : '@' + v)],
+  };
+  function socials(p) {
+    if (!p.channels) return esc(p.channel || '');
+    return Object.entries(p.channels).map(([k, v]) => {
+      if (!SOCIAL[k]) return /^https:\/\//i.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener noreferrer">${esc(v.replace(/^https:\/\/(www\.)?/i, ''))}</a>` : esc(v);
+      const [label, url] = SOCIAL[k];
+      return `<a href="${esc(url(v))}" target="_blank" rel="noopener noreferrer">${label} ${v.startsWith('channel/') ? '频道' : '@' + esc(v)}</a>`;
+    }).join(' · ');
+  }
+
   // ---------- sign in ----------
   function gate(msg) {
     $('#admin').hidden = true; $('#gate').hidden = false; $('#logout').hidden = true;
@@ -223,7 +238,7 @@
       const [cls, label] = STATUS[p.status] || ['gray', p.status];
       const main = p.status === 'pending' ? ['approve', '通过', 'primary'] : p.status === 'paused' ? ['resume', '恢复', 'ghost'] : ['pause', '暂停', 'ghost'];
       return `<tr>
-        <td><div class="who"><b>${esc(p.name)}</b><span class="note">@${esc(p.handle)} · ${esc(p.email)}${p.channel ? ' · ' + esc(p.channel) : ''}</span></div></td>
+        <td><div class="who"><b>${esc(p.name)}</b><span class="note">@${esc(p.handle)} · ${esc(p.email)}</span><span class="note">${socials(p)}</span></div></td>
         <td><span class="pill ${cls}">${label}</span>${p.needs_price ? ' <span class="pill gray" title="有订单在等你填美区价格">' + p.needs_price + ' 单待定价</span>' : ''}</td>
         <td class="r num">${p.clicks.toLocaleString('en-US')}</td><td class="r num">${p.downloads}</td><td class="r num">${p.customers}</td>
         <td class="r num">${money(p.revenue)}</td><td class="r num money" style="font-weight:600">${money(p.commission)}</td>

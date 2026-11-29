@@ -5,9 +5,9 @@ const post = (p, body, headers = {}) => fetch(url + p, { method: 'POST', headers
 const adm = body => post('/api/admin', body, { Authorization: 'Bearer dev-password' });
 await fetch(url + '/api/admin', { headers: { Authorization: 'Bearer dev-password' } });
 await adm({ action: 'settings', values: { price_yearly: 29.99, price_lifetime: 49.99, price_monthly: 4.99 } });
-const people = [['Maya Lin', 'mayafilms', 'youtube.com/@mayafilms'], ['Diego Ruiz', 'diegoshoots', 'tiktok.com/@diegoshoots'], ['Priya Nair', 'priyafit', 'instagram.com/priyafit'], ['Ken Ito', 'kenitovlog', 'youtube.com/@kenito']];
+const people = [['Maya Lin', 'mayafilms', { youtube: 'mayafilms', tiktok: 'maya.films', instagram: 'mayafilms' }], ['Diego Ruiz', 'diegoshoots', { tiktok: 'diegoshoots' }], ['Priya Nair', 'priyafit', { instagram: 'priyafit', youtube: 'priyafit' }], ['Ken Ito', 'kenitovlog', { youtube: 'kenito', other: 'https://kenito.example' }]];
 const tokens = {};
-for (const [name, handle, channel] of people) tokens[handle] = (await post('/api/apply', { name, email: `${handle}@example.com`, handle, channel }, { 'X-Forwarded-For': handle })).dashboard;
+for (const [name, handle, where] of people) tokens[handle] = (await post('/api/apply', { name, email: `${handle}@example.com`, handle, ...where }, { 'X-Forwarded-For': handle })).dashboard;
 for (const h of ['mayafilms', 'diegoshoots', 'priyafit']) await adm({ action: 'approve', handle: h });
 let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const ids = Object.fromEntries((await db.query('select id, handle from creators')).rows.map(r => [r.handle, r.id]));

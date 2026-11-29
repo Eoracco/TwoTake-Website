@@ -38,14 +38,24 @@
 
   <div class="panel pad" id="apply">
     <h2>Apply to TwoTake Partners</h2>
-    <p class="muted" style="margin:6px 0 18px">Your link is created from your handle.</p>
+    <p class="muted" style="margin:6px 0 18px">You get your link, code and dashboard as soon as you submit.</p>
     <form id="applyForm" novalidate style="display:grid;gap:14px">
       <div class="form-grid">
         <div class="f"><label for="fName">Your name</label><input id="fName" name="name" required maxlength="80" autocomplete="name"></div>
         <div class="f"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" required maxlength="120" autocomplete="email"></div>
-        <div class="f"><label for="fHandle">Handle</label><input id="fHandle" name="handle" required maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false"><span class="hint">Letters and numbers only. This becomes your link and code.</span></div>
-        <div class="f"><label for="fChannel">Main channel</label><input id="fChannel" name="channel" maxlength="200" placeholder="youtube.com/@you" autocomplete="url"></div>
+        <div class="f"><label for="fHandle">Name for your TwoTake link</label><input id="fHandle" name="handle" required maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname"><span class="hint">Letters and numbers only. This becomes your link and your code.</span></div>
         <div class="f"><label for="fNiche">What you make</label><select id="fNiche" name="niche"><option>Talking-head / tips</option><option>Vlog &amp; travel</option><option>Fitness</option><option>Filmmaking &amp; gear</option><option>Small business</option><option>Other</option></select></div>
+      </div>
+      <fieldset class="where">
+        <legend>Where you post <span class="hint">Add at least one</span></legend>
+        <div class="form-grid three">
+          <div class="f"><label for="fTiktok">TikTok</label><div class="at"><span>@</span><input id="fTiktok" name="tiktok" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username"></div></div>
+          <div class="f"><label for="fInstagram">Instagram</label><div class="at"><span>@</span><input id="fInstagram" name="instagram" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username"></div></div>
+          <div class="f"><label for="fYoutube">YouTube</label><div class="at"><span>@</span><input id="fYoutube" name="youtube" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="channel"></div></div>
+        </div>
+        <div class="f"><label for="fOther">Anywhere else <span class="hint">Optional. X, Threads, Facebook, a website…</span></label><input id="fOther" name="other" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste a link"></div>
+      </fieldset>
+      <div class="form-grid">
         <div class="f"><label for="fPaypal">PayPal email for payouts</label><input id="fPaypal" name="paypal" type="email" maxlength="120" placeholder="Same as email if left empty"></div>
       </div>
       <div class="hp" aria-hidden="true"><label for="fWebsite">Leave this empty</label><input id="fWebsite" name="website" tabindex="-1" autocomplete="off"></div>
@@ -91,6 +101,16 @@
     $('#linkPrev').innerHTML = `${SITE}/@${h}<span style="color:var(--faint)">&nbsp;·&nbsp;code</span>&nbsp;<b>${h.toUpperCase()}</b>`;
   };
   $('#fHandle').addEventListener('input', preview); preview();
+  $('#fHandle').addEventListener('blur', e => { e.target.value = clean(e.target.value); });
+
+  // People paste full profile links or type the @ themselves. Show just the username.
+  const tidy = v => {
+    v = v.trim();
+    const at = v.match(/@([A-Za-z0-9._-]+)/); if (at) return at[1];
+    const ig = v.match(/instagram\.com\/([A-Za-z0-9._-]+)/i); if (ig) return ig[1];
+    return v;
+  };
+  for (const id of ['#fTiktok', '#fInstagram', '#fYoutube']) $(id).addEventListener('blur', e => { e.target.value = tidy(e.target.value); });
 
   $('#applyForm').addEventListener('submit', async e => {
     e.preventDefault();

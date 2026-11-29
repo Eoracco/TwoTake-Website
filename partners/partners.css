@@ -162,3 +162,16 @@ td.acts .btn{margin-left:6px}
 .tabpane>*{min-width:0}
 .todo .pill{min-width:64px;justify-content:center}
 .howto li>span{min-width:0}
+
+/* apply: where you post */
+.where{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0;display:grid;gap:12px;min-width:0}
+.where legend{font-size:13px;font-weight:600;padding:0 6px}
+.where .hint{font-weight:400;margin-left:4px}
+.form-grid.three{grid-template-columns:repeat(3,1fr)}
+.at{display:flex;align-items:center;border:1px solid var(--line);border-radius:11px;background:var(--panel-2)}
+.at span{padding-left:12px;color:var(--faint)}
+.at input{border:0;background:transparent;padding-left:3px;min-width:0}
+.at input:focus-visible{outline:none}
+.at:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.who .note{display:block}
+@media (max-width:700px){ .form-grid.three{grid-template-columns:1fr} }
