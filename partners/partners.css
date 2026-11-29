@@ -134,3 +134,31 @@ td.acts .btn{margin-left:6px}
 }
 @media (max-width:520px){ .form-grid,.settings{grid-template-columns:1fr} .tile .v{font-size:26px} .top nav{display:none} }
 @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+
+/* admin: tabs, to-do list, grouped settings */
+.tabs2{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs2 button{all:unset;cursor:pointer;padding:10px 14px;font-weight:600;font-size:15px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs2 button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs2 button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.count{display:inline-block;min-width:18px;padding:0 6px;border-radius:99px;background:var(--bad);color:var(--bg);font-size:11px;line-height:18px;text-align:center;margin-left:4px;font-weight:700}
+.count:empty{display:none}
+.jobs{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.jobs li{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--bg);font-size:15px}
+.jobs li.calm{color:var(--muted)}
+.jobs b{font-weight:600}
+.howto{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:s}
+.howto li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;counter-increment:s}
+.howto li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:700;font-size:13px}
+.howto .what{font-weight:600;display:block}
+.howto .how{color:var(--muted);font-size:14px;display:block;margin-top:2px}
+.group{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+.group h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.group .eg{font-size:13px;font-weight:600;color:var(--gold)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.fields>*{min-width:0}
+.fields .f{display:grid;gap:6px}
+.fields input{padding:9px 11px;border-radius:10px}
+.tabpane{display:grid;gap:16px}
+.tabpane>*{min-width:0}
+.todo .pill{min-width:64px;justify-content:center}
+.howto li>span{min-width:0}
