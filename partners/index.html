@@ -122,8 +122,11 @@
             <div class="done-row"><span>Your link</span><div class="copyrow"><code id="doneLink"></code><button class="copy-button" type="button" data-copy="#doneLink">Copy</button></div></div>
             <div class="done-row"><span>Your code</span><div class="copyrow"><code id="doneCode" style="font-weight:700;letter-spacing:.06em"></code><button class="copy-button" type="button" data-copy="#doneCode">Copy</button></div></div>
             <div class="done-row"><span>Your private dashboard</span><div class="copyrow"><code id="doneDash"></code><button class="copy-button" type="button" data-copy="#doneDash">Copy</button></div>
-              <p><b>Save this link.</b> It is the only way back to your dashboard, and anyone who has it can see your numbers.</p></div>
-            <a class="primary-button" id="doneOpen" href="#">Open my dashboard</a>
+              <p><b>Keep this link.</b> This browser will remember you, but on another phone or computer this link is the only way back. Anyone who has it can see your numbers.</p></div>
+            <div class="done-actions">
+              <a class="primary-button" id="doneOpen" href="#">Open my dashboard</a>
+              <a class="secondary-button" id="doneMail" href="#">Email these to myself</a>
+            </div>
           </div>
         </div>
       </div>
@@ -254,6 +257,11 @@
       $('#doneLink').textContent = r.link; $('#doneCode').textContent = r.code;
       $('#doneDash').textContent = location.origin + r.dashboard;
       $('#doneOpen').href = r.dashboard;
+      // Remember this creator on this browser right away, so closing the page does not lock them out.
+      try { localStorage.setItem('tt_partner_token', r.dashboard.split('#')[1]); } catch { /* private window: the link itself still works */ }
+      // Opens their own mail app with everything filled in, addressed to themselves.
+      const note = `My TwoTake link: https://${r.link}\nMy creator code: ${r.code}\n\nMy private dashboard (keep this to yourself):\n${location.origin + r.dashboard}\n`;
+      $('#doneMail').href = `mailto:${encodeURIComponent(email.value.trim()).replace('%40', '@')}?subject=${encodeURIComponent('My TwoTake creator link')}&body=${encodeURIComponent(note)}`;
       $('#doneTitle').textContent = `Your link is ready, ${name.value.trim().split(/\s+/)[0]}.`;
       f.hidden = true; $('#applyDone').hidden = false; $('#apply').scrollIntoView({ behavior: 'smooth' });
     } catch (x) {

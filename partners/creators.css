@@ -125,6 +125,9 @@
 .copy-button { padding: 9px 16px; border: 0; border-radius: 999px; background: var(--copy-bg); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .done-row p { margin: 10px 0 0; color: var(--dim); font-size: 13px; line-height: 1.5; }
 .done-row p b { color: var(--ink); }
+.done-actions { display: grid; gap: 12px; }
+.secondary-button { min-height: 48px; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--pill-line); border-radius: 999px; color: var(--pill-ink); font-size: 16px; font-weight: 600; text-decoration: none; transition: background .2s ease; }
+.secondary-button:hover { background: var(--pill-hover); }
 
 /* Good to know */
 .faq-section { padding: 150px 24px; background: var(--white); }

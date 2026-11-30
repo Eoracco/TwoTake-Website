@@ -22,6 +22,7 @@
     <p class="muted" style="margin:0" id="gateMsg">You got this link when you applied. Paste it here, or open it directly.</p>
     <input id="gateInput" placeholder="https://…/partners/dashboard#…" autocomplete="off" spellcheck="false">
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="gateBtn">Open dashboard</button><a class="btn ghost" href="/partners">Not a creator yet? Get your link</a></div>
+    <p class="note" style="margin:0">Lost your link? <a href="mailto:losangelesjax@gmail.com?subject=New%20TwoTake%20dashboard%20link">Email us</a> from the address you signed up with and we will send you a new one.</p>
   </section>
 
   <section id="dash" hidden>
@@ -75,6 +76,7 @@
     <details class="panel pad" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600">How we count, and when you get paid</summary>
       <p class="muted" style="margin:10px 0 0;font-size:14px">Clicks are live. Downloads come from Apple once a day, about 2 days late, and only from people who share analytics, so they run low. A sale counts when the buyer enters your code in TwoTake before buying Pro. <span id="payNote"></span> Label sponsored posts with #ad or the platform's paid-partnership tag, and don't buy with your own code.</p>
     </details>
+    <p class="note" style="margin:16px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">This browser remembers you. To open your dashboard on another phone or computer, use your private link. <button class="btn ghost small" id="copyDash" type="button">Copy my private link</button></p>
   </section>
 </main>
 
@@ -184,6 +186,8 @@
     const b = e.target.closest('button'); if (!b) return;
     days = +b.dataset.d; $$('#range button').forEach(x => x.setAttribute('aria-pressed', x === b)); load();
   });
+
+  $('#copyDash').addEventListener('click', () => TT.copy(`${location.origin}/partners/dashboard#${token}`, 'Private link copied'));
 
   // The token arrives in the URL fragment, which browsers never send to servers.
   // Keep it on this device and tidy the address bar.
