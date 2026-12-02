@@ -124,13 +124,19 @@
         </div>
         <div class="f" style="display:grid;gap:6px"><label for="s_viewer_perk">观众用码的福利（英文，会显示给网红；没有就留空）</label><input id="s_viewer_perk" name="viewer_perk" maxlength="80" placeholder="例如 1 month of Pro free"></div></div>
 
+        <div class="group"><h3>邮件通知<span class="eg" id="mailState"></span></h3><div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+          <div class="f"><label for="s_notify_email">有人报名时，通知这个邮箱</label><input id="s_notify_email" name="notify_email" type="email" maxlength="80" placeholder="你的邮箱"><span class="hint">留空就不发通知</span></div>
+          <div class="f"><label for="s_mail_from">发件地址（可留空）</label><input id="s_mail_from" name="mail_from" maxlength="80" placeholder="例如 creators@你的域名" autocapitalize="none" spellcheck="false"><span class="hint">必须是在 Resend 验证过的域名下的地址。填了以后，创作者报名会收到欢迎邮件，丢了后台链接也能用邮箱找回</span></div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn ghost small" type="button" id="testMail">发一封测试邮件</button><span class="note" id="testMailNote">改了邮箱要先点下面的「保存」，再测试。</span></div></div>
+
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="submit">保存</button><span class="note">改动只影响之后的新订单。申请页上「每单能赚多少」会跟着变。</span></div>
       </form>
 
       <div class="panel pad">
         <div class="toolbar"><h2>一次性的技术设置</h2><span class="note" id="setupCount"></span></div>
         <ul class="todo" id="todo"></ul>
-        <p class="note" style="margin:14px 0 0">第 2 到第 4 项是在 Vercel 的 Settings › Environment Variables 里加变量，加完要重新部署一次才生效。<span id="syncNote"></span></p>
+        <p class="note" style="margin:14px 0 0">名字是英文大写的几项，是在 Vercel 的 Settings › Environment Variables 里加变量，加完要重新部署一次才生效。<span id="syncNote"></span></p>
       </div>
     </div>
   </section>
@@ -214,12 +220,14 @@
       [d.setup.provider_token, '加上 <code>APPLE_PROVIDER_TOKEN</code>', '作用：让苹果把下载量算到每个网红头上。做法：App Store Connect → 分析 → 营销活动 → 生成营销活动链接，把链接里 <code>pt=</code> 后面那串数字填进去。'],
       [d.setup.app_store_connect_key, '加上 App Store Connect API 密钥', '作用：每天自动把下载数据拉过来。做法：App Store Connect → 用户和访问 → 集成 → App Store Connect API，生成一把密钥（需要管理员权限），填三个变量：<code>ASC_KEY_ID</code>、<code>ASC_ISSUER_ID</code>、<code>ASC_PRIVATE_KEY</code>（.p8 文件的全部内容）。'],
       [d.setup.cron_secret, '加上 <code>CRON_SECRET</code>', '作用：每天的自动同步靠它验证身份。做法：填任意一串随机字符。'],
+      [d.setup.mail_key, '加上 <code>RESEND_API_KEY</code>', '作用：有人报名时给你发邮件；配了发件域名后还能给创作者发欢迎邮件、让他们用邮箱找回后台。做法：在 resend.com 的 API Keys 里新建一把，填进这个变量。'],
       [null, '在苹果后台打开服务器通知', `作用：续订和退款自动记账，一定要做。做法：App Store Connect → 你的 App → App 信息 → App Store 服务器通知，正式环境的地址填 <code>https://${esc(site)}/api/apple-notify</code>，版本选 Version 2。这一项系统检测不到你做没做，做完忽略即可。`],
     ];
     const open = setup.filter(x => x[0] === false).length;
     $('#todo').innerHTML = setup.map(([done, what, how]) =>
       `<li><span class="pill ${done ? 'good' : done === null ? 'gray' : 'warn'}">${done ? '已完成' : done === null ? '自己确认' : '待办'}</span><span><span class="what">${what}</span><span class="how">${how}</span></span></li>`).join('');
     $('#setupCount').textContent = `${setup.filter(x => x[0]).length} / ${setup.length - 1} 已完成`;
+    $('#mailState').textContent = !d.setup.mail_key ? '还没设置 RESEND_API_KEY，不会发信' : !s.notify_email && !s.mail_from ? '已连上 Resend，还没填邮箱' : s.mail_from ? '通知你，也给创作者发信' : '只通知你';
     $('#syncNote').textContent = d.last_sync ? ` 下载数据上次同步：${d.last_sync.at} UTC，${d.last_sync.ok ? '成功' : '失败：' + d.last_sync.detail}。` : ' 下载数据还没同步过。';
 
     // tab badges
@@ -324,6 +332,13 @@
   $('#copyCsv').addEventListener('click', () => {
     const rows = payableOf(data).map(p => `${p.paypal},${p.due.toFixed(2)},USD,TwoTake Partners @${p.handle}`);
     copy('email,amount,currency,note\n' + rows.join('\n'), 'CSV 已复制，可以贴到 PayPal 批量付款');
+  });
+
+  $('#testMail').addEventListener('click', async e => {
+    const note = $('#testMailNote'); e.target.disabled = true; note.textContent = '正在发送…';
+    const r = await call({ action: 'testMail' });
+    e.target.disabled = false;
+    note.textContent = !r ? '没发出去，原因见上面的提示。' : r.mail.ok ? `已发到 ${r.settings.notify_email}，去收件箱看看（也看一下垃圾箱）。` : `发送失败：${r.mail.detail}`;
   });
 
   $('#settingsForm').addEventListener('submit', async e => {

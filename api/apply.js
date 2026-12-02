@@ -5,6 +5,7 @@ import { q } from './_lib/db.js';
 import { handler, send, readBody, HttpError, sha256, ipHash, cleanHandle } from './_lib/http.js';
 import { getSettings, publicTerms, SITE } from './_lib/settings.js';
 import { ensureSchema } from './_lib/schema.js';
+import { ownerNotice, welcome, canMailCreators } from './_lib/mail.js';
 
 const RESERVED = new Set(['admin', 'api', 'partners', 'twotake', 'apple', 'support', 'privacy', 'app']);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -49,7 +50,8 @@ function realName(raw) {
 
 export default handler(async (req, res) => {
   await ensureSchema();
-  if (req.method === 'GET') return send(res, 200, publicTerms(await getSettings()));
+  const settings = await getSettings();
+  if (req.method === 'GET') return send(res, 200, publicTerms(settings));
   if (req.method !== 'POST') throw new HttpError(405, 'Method not allowed');
 
   const b = await readBody(req);
@@ -107,11 +109,19 @@ export default handler(async (req, res) => {
   }
   if (!handle) throw new HttpError(409, 'That link is taken. Try another.');
 
+  // Mail is a courtesy on top of the sign-up: whatever happens to it, the creator is in.
+  const joined = { name, email, handle, channels };
+  const [, sent] = await Promise.all([
+    settings.notify_email ? ownerNotice(settings, joined) : null,
+    canMailCreators(settings) ? welcome(settings, joined, token) : null,
+  ]);
+
   send(res, 201, {
     ok: true,
     handle,
     code: handle.toUpperCase(),
     link: `${SITE}/@${handle}`,
     dashboard: `/partners/dashboard#${token}`,
+    emailed: Boolean(sent?.ok),
   });
 });

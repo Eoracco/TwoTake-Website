@@ -23,9 +23,12 @@ export const DEFAULTS = {
   price_lifetime: null,
   price_monthly: null,
   viewer_perk: '',      // shown to creators, e.g. "1 month of Pro free"
+  notify_email: '',     // the owner's address: gets a note each time someone joins
+  mail_from: '',        // sender on the owner's verified domain. Empty = owner notes only
 };
 
-const NUMERIC = new Set(Object.keys(DEFAULTS).filter(k => k !== 'viewer_perk'));
+const TEXT = new Set(['viewer_perk', 'notify_email', 'mail_from']);
+const NUMERIC = new Set(Object.keys(DEFAULTS).filter(k => !TEXT.has(k)));
 const NULLABLE = new Set(['price_yearly', 'price_lifetime', 'price_monthly']);
 
 export async function getSettings() {
@@ -44,7 +47,7 @@ export async function saveSettings(input) {
       if (!Number.isFinite(n) || n < 0) continue;
       next[k] = /_pct$/.test(k) ? Math.min(100, n) : n;
     } else {
-      next[k] = String(v ?? '').slice(0, 80);
+      next[k] = String(v ?? '').trim().slice(0, 80);
     }
   }
   await q(

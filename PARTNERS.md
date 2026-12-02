@@ -24,6 +24,7 @@ The creator affiliate program that lives on the TwoTake website.
 | `APPLE_PROVIDER_TOKEN` | Attributing downloads to creators (the `pt=` number from an App Store Connect campaign link) |
 | `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_PRIVATE_KEY` | The daily download sync |
 | `CRON_SECRET` | Lets Vercel's daily cron call the sync |
+| `RESEND_API_KEY` | Email: a note to the owner for each new creator, and (with a sender on a verified domain, set in the admin page) a welcome email and dashboard-link recovery for creators |
 
 The admin page lists whatever is still missing.
 

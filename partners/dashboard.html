@@ -22,7 +22,13 @@
     <p class="muted" style="margin:0" id="gateMsg">You got this link when you applied. Paste it here, or open it directly.</p>
     <input id="gateInput" placeholder="https://…/partners/dashboard#…" autocomplete="off" spellcheck="false">
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="gateBtn">Open dashboard</button><a class="btn ghost" href="/partners">Not a creator yet? Get your link</a></div>
-    <p class="note" style="margin:0">Lost your link? <a href="mailto:losangelesjax@gmail.com?subject=New%20TwoTake%20dashboard%20link">Email us</a> from the address you signed up with and we will send you a new one.</p>
+    <div id="lostBox" style="display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px">
+      <p class="note" style="margin:0" id="lostText">Lost your link? <a href="mailto:losangelesjax@gmail.com?subject=New%20TwoTake%20dashboard%20link">Email us</a> from the address you signed up with and we will send you a new one.</p>
+      <form id="lostForm" hidden novalidate style="display:flex;gap:10px;flex-wrap:wrap">
+        <input id="lostEmail" type="email" autocomplete="email" placeholder="The email you signed up with" aria-label="The email you signed up with" style="flex:1;min-width:200px">
+        <button class="btn ghost" type="submit" id="lostBtn">Email me my link</button>
+      </form>
+    </div>
   </section>
 
   <section id="dash" hidden>
@@ -188,6 +194,25 @@
   });
 
   $('#copyDash').addEventListener('click', () => TT.copy(`${location.origin}/partners/dashboard#${token}`, 'Private link copied'));
+
+  // "Lost your link?" becomes a form when the site is able to email creators.
+  api('/api/recover').then(r => {
+    if (!r.enabled) return;
+    $('#lostText').textContent = 'Lost your link? We can email you a new one.';
+    $('#lostForm').hidden = false;
+  }).catch(() => { /* keep the "email us" line */ });
+  $('#lostForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const input = $('#lostEmail'), btn = $('#lostBtn'), text = $('#lostText');
+    if (!input.value.trim()) return input.focus();
+    btn.disabled = true;
+    try {
+      await api('/api/recover', { body: { email: input.value.trim() } });
+      text.textContent = 'If that address belongs to a creator, a link is on its way. Check your inbox and spam folder.';
+      $('#lostForm').hidden = true;
+    } catch (x) { text.textContent = x.message; }
+    btn.disabled = false;
+  });
 
   // The token arrives in the URL fragment, which browsers never send to servers.
   // Keep it on this device and tidy the address bar.

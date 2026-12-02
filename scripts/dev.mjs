@@ -42,7 +42,7 @@ export async function start(port = 4173) {
   process.env.CRON_SECRET ||= 'dev-cron';
   const signJWS = await testSigner();
   const api = {};
-  for (const name of ['go', 'apply', 'me', 'admin', 'purchase', 'apple-notify', 'cron-apple']) {
+  for (const name of ['go', 'apply', 'me', 'admin', 'purchase', 'apple-notify', 'cron-apple', 'recover']) {
     api[name] = (await import(join(ROOT, 'api', `${name}.js`))).default;
   }
   const server = http.createServer(async (req, res) => {

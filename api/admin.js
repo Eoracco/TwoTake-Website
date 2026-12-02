@@ -6,6 +6,7 @@ import { ensureSchema } from './_lib/schema.js';
 import { getSettings, saveSettings, commissionFor, SITE } from './_lib/settings.js';
 import { markPaid } from './_lib/ledger.js';
 import { syncDownloads, ascConfigured } from './_lib/asc.js';
+import { mailKeySet, sendMail } from './_lib/mail.js';
 
 async function overview() {
   const s = await getSettings();
@@ -46,6 +47,7 @@ async function overview() {
       provider_token: Boolean(process.env.APPLE_PROVIDER_TOKEN),
       app_store_connect_key: ascConfigured(),
       cron_secret: Boolean(process.env.CRON_SECRET),
+      mail_key: mailKeySet(),
       prices: s.price_yearly != null && s.price_lifetime != null && s.price_monthly != null,
     },
     site: SITE,
@@ -91,6 +93,7 @@ export default handler(async (req, res) => {
       const c = await find();
       const token = randomBytes(32).toString('base64url');
       await q(`update creators set token_hash = $2 where id = $1`, [c.id, sha256(token)]);
+      await q(`delete from creator_tokens where creator_id = $1`, [c.id]); // keys sent by email stop working too
       result = { dashboard: `https://${SITE}/partners/dashboard#${token}` };
       break;
     }
@@ -117,6 +120,12 @@ export default handler(async (req, res) => {
       break;
     }
     case 'sync': result = { sync: await syncDownloads() }; break;
+    case 'testMail': {
+      // Sends the owner a sample, so a wrong key or sender shows up here instead of at the first sign-up.
+      if (!s.notify_email) throw new HttpError(400, 'Save the address for notices first.');
+      result = { mail: await sendMail(s, { to: s.notify_email, subject: 'TwoTake Creators: test email', text: `This is a test from ${SITE}. New creators will be announced to this address.` }) };
+      break;
+    }
     default: throw new HttpError(400, 'Unknown action.');
   }
   send(res, 200, { ...result, ...(await overview()) });

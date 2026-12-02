@@ -158,6 +158,48 @@ a = await admin({ action: 'videoReject', id: a.body.videos.find(v => v.platform 
 assert.deepEqual((await mine()).body.videos.map(v => [v.platform, v.status]).sort(), [['tiktok', 'approved'], ['youtube', 'rejected']]);
 assert.equal((await admin({ action: 'videoApprove', id: 99999 })).status, 404); ok('the owner approves or declines each video and the creator sees the result');
 
+// --- email through Resend (captured here instead of sent)
+const mailbox = globalThis.__TT_MAIL__ = [];
+const asCreator = t => j('/api/me', { headers: { Authorization: `Bearer ${t}` } });
+const recover = (email, ip = '8.8.8.1') => j('/api/recover', { method: 'POST', body: JSON.stringify({ email }), headers: { 'X-Forwarded-For': ip } });
+r = await apply({ name: 'Quiet Start', email: 'quiet@example.com', tiktok: 'quiet' }, '7.7.7.1');
+assert.equal(r.body.emailed, false); assert.equal(mailbox.length, 0); ok('without a Resend key nothing is sent and sign-up still works');
+process.env.RESEND_API_KEY = 'test-key';
+assert.equal((await j('/api/recover')).body.enabled, false);
+assert.equal((await recover('maya@example.com')).status, 503);
+a = await admin({ action: 'settings', values: { notify_email: ' owner@example.com ' } }); assert.equal(a.body.settings.notify_email, 'owner@example.com'); assert.equal(a.body.setup.mail_key, true);
+r = await apply({ name: 'Nora Kim', email: 'nora@example.com', instagram: 'norakim' }, '7.7.7.1');
+assert.equal(r.body.emailed, false); assert.equal(mailbox.length, 1);
+assert.deepEqual(mailbox[0].to, ['owner@example.com']); assert.match(mailbox[0].from, /onboarding@resend\.dev/); assert.equal(mailbox[0].reply_to, 'nora@example.com');
+assert.match(mailbox[0].subject, /Nora Kim \(@norakim\)/); assert.match(mailbox[0].text, /instagram\.com\/norakim/); assert.ok(!mailbox[0].text.includes('dashboard#'));
+ok('with only a Resend key, the owner is told about each new creator and the creator is not emailed');
+a = await admin({ action: 'testMail' }); assert.equal(a.body.mail.ok, true); assert.equal(mailbox.length, 2); ok('the owner can send a test email from the admin page');
+
+await admin({ action: 'settings', values: { mail_from: 'creators@akuso.example' } });
+r = await apply({ name: 'Omar Haddad', email: 'omar@example.com', tiktok: 'omar' }, '7.7.7.1');
+assert.equal(r.body.emailed, true);
+const toOmar = mailbox.find(m => m.to[0] === 'omar@example.com');
+assert.equal(toOmar.from, 'TwoTake Creators <creators@akuso.example>'); assert.equal(toOmar.reply_to, 'owner@example.com');
+assert.ok(toOmar.text.includes(r.body.dashboard)); assert.ok(toOmar.text.includes('OMARHADDAD'));
+ok('with a sender on a verified domain, a new creator is emailed their link, code and dashboard');
+
+assert.equal((await j('/api/recover')).body.enabled, true);
+let count = mailbox.length;
+assert.equal((await recover('nobody@example.com')).status, 200); assert.equal(mailbox.length, count);
+assert.equal((await recover(' Omar@Example.com ')).status, 200); assert.equal(mailbox.length, count + 1);
+const emailedKey = mailbox.at(-1).text.match(/dashboard#([A-Za-z0-9_-]+)/)[1];
+assert.equal((await asCreator(emailedKey)).body.creator.code, 'OMARHADDAD');
+assert.equal((await asCreator(r.body.dashboard.split('#')[1])).status, 200);
+ok('a lost dashboard link can be emailed again; the first link keeps working, and unknown addresses get the same answer');
+await recover('omar@example.com'); await recover('omar@example.com'); count = mailbox.length;
+await recover('omar@example.com'); assert.equal(mailbox.length, count);
+assert.equal((await recover('not an email')).status, 400); ok('one mailbox gets at most three recovery emails a day');
+await admin({ action: 'newLink', handle: 'omarhaddad' });
+assert.equal((await asCreator(emailedKey)).status, 401); assert.equal((await asCreator(r.body.dashboard.split('#')[1])).status, 401);
+ok('a new link from the owner retires every earlier key, emailed ones included');
+delete globalThis.__TT_MAIL__; delete process.env.RESEND_API_KEY;
+await admin({ action: 'settings', values: { notify_email: '', mail_from: '' } });
+
 // --- admin sign-in the way the page does it: hashed, any characters, stray spaces ignored
 const { createHash } = await import('node:crypto');
 const asPage = text => 'sha256:' + createHash('sha256').update(text.normalize('NFC').trim()).digest('hex');

@@ -26,7 +26,12 @@ export default handler(async (req, res) => {
   const token = bearer(req);
   if (!token) throw new HttpError(401, 'Open your private dashboard link.');
   await ensureSchema();
-  const [me] = await q(`select id, handle, code, name, status from creators where token_hash = $1`, [sha256(token)]);
+  // The key from sign-up, or one sent later by email.
+  const [me] = await q(
+    `select id, handle, code, name, status from creators
+     where token_hash = $1 or id = (select creator_id from creator_tokens where token_hash = $1)`,
+    [sha256(token)]
+  );
   if (!me) throw new HttpError(401, 'This dashboard link is no longer valid. Ask us for a new one.');
 
   if (req.method === 'POST') {

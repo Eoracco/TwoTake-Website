@@ -1,6 +1,6 @@
 import { q } from './db.js';
 
-const VERSION = 3;
+const VERSION = 4;
 
 const STATEMENTS = [
   `create table if not exists settings (key text primary key, value jsonb not null)`,
@@ -85,6 +85,21 @@ const STATEMENTS = [
      ok boolean not null,
      detail text
    )`,
+  // v4: extra dashboard keys sent by email (the first key stays in creators.token_hash),
+  // and a count of recovery emails so one mailbox or one network cannot be flooded
+  `create table if not exists creator_tokens (
+     token_hash text primary key,
+     creator_id int not null references creators(id),
+     created_at timestamptz not null default now()
+   )`,
+  `create table if not exists mail_log (
+     id serial primary key,
+     ts timestamptz not null default now(),
+     kind text not null,
+     email_hash text not null,
+     ip_hash text not null
+   )`,
+  `create index if not exists mail_log_recent on mail_log (kind, ts)`,
 ];
 
 let ready = false;
