@@ -192,6 +192,7 @@ r = await apply({ name: 'Nora Kim', email: 'nora@example.com', instagram: 'norak
 assert.equal(r.body.emailed, false); assert.equal(mailbox.length, 1);
 assert.deepEqual(mailbox[0].to, ['owner@example.com']); assert.match(mailbox[0].from, /onboarding@resend\.dev/); assert.equal(mailbox[0].reply_to, 'nora@example.com');
 assert.match(mailbox[0].subject, /Nora Kim \(@norakim\)/); assert.match(mailbox[0].text, /instagram\.com\/norakim/); assert.ok(!mailbox[0].text.includes('dashboard#'));
+assert.match(mailbox[0].html, /Nora Kim just joined\./); assert.match(mailbox[0].html, /href="https:\/\/www\.instagram\.com\/norakim"/); assert.ok(!mailbox[0].html.includes('dashboard#')); assert.ok(!mailbox[0].html.includes('<script'));
 ok('with only a Resend key, the owner is told about each new creator and the creator is not emailed');
 a = await admin({ action: 'testMail' }); assert.equal(a.body.mail.ok, true); assert.equal(mailbox.length, 2); ok('the owner can send a test email from the admin page');
 

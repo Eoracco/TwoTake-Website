@@ -6,7 +6,7 @@ import { ensureSchema } from './_lib/schema.js';
 import { getSettings, saveSettings, commissionFor, SITE } from './_lib/settings.js';
 import { markPaid, hasApprovedVideo, removeCreator } from './_lib/ledger.js';
 import { syncDownloads, ascConfigured } from './_lib/asc.js';
-import { mailKeySet, sendMail } from './_lib/mail.js';
+import { mailKeySet, testMail } from './_lib/mail.js';
 
 async function overview() {
   const s = await getSettings();
@@ -133,7 +133,7 @@ export default handler(async (req, res) => {
     case 'testMail': {
       // Sends the owner a sample, so a wrong key or sender shows up here instead of at the first sign-up.
       if (!s.notify_email) throw new HttpError(400, 'Save the address for notices first.');
-      result = { mail: await sendMail(s, { to: s.notify_email, subject: 'TwoTake Creators: test email', text: `This is a test from ${SITE}. New creators will be announced to this address.` }) };
+      result = { mail: await testMail(s) };
       break;
     }
     default: throw new HttpError(400, 'Unknown action.');
