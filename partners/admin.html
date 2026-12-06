@@ -313,7 +313,7 @@
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act, handle = b.dataset.h;
-    const ask = act === 'markPaid' ? `确认已付 ${b.dataset.amt}？` : act === 'remove' ? `确认删除 ${b.dataset.n}？` : '';
+    const ask = act === 'markPaid' ? `确认已付 ${b.dataset.amt}？` : act === 'remove' ? '确认删除？' : '';
     if (ask && armed !== b) {
       const was = b.textContent;
       armed = b; b.textContent = ask;
