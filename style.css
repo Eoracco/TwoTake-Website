@@ -93,11 +93,11 @@ nav a:hover { color: #000; }
 /* A computer cannot install an iPhone app, so wide screens with a mouse also get a code to scan. */
 .qr-scan { display: none; }
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
-  .qr-scan { display: inline-flex; align-items: center; gap: 16px; margin-top: 30px; padding: 10px 24px 10px 10px; border: 1px solid var(--line); border-radius: 24px; background: var(--white); text-align: left; }
-  .qr-scan img { display: block; width: 96px; height: 96px; border-radius: 14px; }
-  .qr-scan p { margin: 0; display: grid; gap: 4px; }
-  .qr-scan strong { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
-  .qr-scan span { color: var(--muted); font-size: 14px; }
+  .qr-scan { display: inline-flex; align-items: center; gap: 22px; margin-top: 32px; padding: 12px 32px 12px 12px; border: 1px solid var(--line); border-radius: 30px; background: var(--white); text-align: left; }
+  .qr-scan img { display: block; width: 148px; height: 148px; border-radius: 18px; }
+  .qr-scan p { margin: 0; display: grid; gap: 6px; max-width: 230px; }
+  .qr-scan strong { font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
+  .qr-scan span { color: var(--muted); font-size: 15px; line-height: 1.4; }
 }
 .product-hero { width: min(900px, 94vw); height: 590px; margin: 48px auto 0; position: relative; display: flex; justify-content: center; align-items: center; }
 .soft-glow { position: absolute; left: 50%; top: 50%; width: 620px; height: 430px; transform: translate(-50%, -48%); background: radial-gradient(ellipse, rgba(224, 178, 76, .16), rgba(140, 181, 235, .07) 44%, transparent 72%); filter: blur(14px); }
