@@ -54,8 +54,8 @@
           <li><span><span class="what">把申请页发给网红</span><span class="how">对方填名字和账号名，马上拿到自己的链接和创作者码。</span>
             <div class="copyrow" style="max-width:440px"><code id="applyUrl"></code><button class="btn ghost small" data-copy="#applyUrl" data-done="已复制">复制</button></div></span></li>
           <li><span><span class="what">到「网红」里点「通过」</span><span class="how">没通过之前，对方的链接和码也能用，佣金照常记账，只是不会出现在打款名单里。</span></span></li>
-          <li><span><span class="what">在「视频」里看网红发了什么</span><span class="how">网红发了视频会把链接贴到自己的后台，你点开看一眼，点通过或不通过。</span></span></li>
-          <li><span><span class="what">每月到「打款」里看该付谁、付多少</span><span class="how">观众用网红的码买 Pro 后，佣金自动记账。过了等待期才能付，这是为了防退款。你在 PayPal 付完，回来点「标记已付」。</span></span></li>
+          <li><span><span class="what">在「视频」里看网红发了什么</span><span class="how">网红发了视频会把链接贴到自己的后台，你点开看一眼，点通过或不通过。至少有一条通过，对方才会进打款名单。</span></span></li>
+          <li><span><span class="what">每月到「打款」里看该付谁、付多少</span><span class="how">观众用网红的码买 Pro 后，佣金自动记账。过了等待期、并且对方有一条视频通过了才能付。等待期是为了防退款。你在 PayPal 付完，回来点「标记已付」。</span></span></li>
         </ol>
         <p class="note" style="margin:16px 0 0"><b>想先试一下？</b>自己去申请页用另一个邮箱申请一个测试账号，回来点「通过」，再打开申请成功页上的后台链接，就能看到网红看到的画面。<br><b>注意：</b>带创作者码输入框的新版 App 上架之后，这里才会开始有成交和佣金。在那之前只有点击数。</p>
       </div>
@@ -68,7 +68,7 @@
         <div class="tbl"><table><thead><tr><th>网红</th><th>状态</th><th class="r">点击</th><th class="r">下载</th><th class="r">Pro 用户</th><th class="r">销售额</th><th class="r">佣金</th><th></th></tr></thead><tbody id="partnerRows"></tbody></table></div>
         <div id="newLink" hidden style="margin-top:14px"><label id="newLinkFor"></label><div class="copyrow"><code id="newLinkUrl"></code><button class="btn ghost small" data-copy="#newLinkUrl" data-done="已复制">复制</button></div><p class="note" style="margin:6px 0 0">把这条链接发给对方。旧链接已经失效。</p></div>
       </div>
-      <p class="note" style="margin:0"><b>通过</b>：对方进入打款名单。<b>暂停</b>：对方的码不再记佣金，链接仍然能跳到 App Store。<b>重发后台链接</b>：对方弄丢了后台链接时用，会生成一条新的。</p>
+      <p class="note" style="margin:0"><b>通过</b>：对方进入打款名单。<b>暂停</b>：对方的码不再记佣金，链接仍然能跳到 App Store。<b>重发后台链接</b>：对方弄丢了后台链接时用，会生成一条新的。<b>删除</b>：只对没有成交和打款记录的人出现，用来清掉测试账号或不合适的申请，删了不能恢复。</p>
     </div>
 
     <!-- 视频 -->
@@ -77,7 +77,7 @@
         <div class="toolbar"><h2>网红提交的视频</h2><span class="note">等你看的排在最前面</span></div>
         <div class="tbl"><table><thead><tr><th>网红</th><th>平台</th><th>视频</th><th>提交日期</th><th></th></tr></thead><tbody id="videoRows"></tbody></table></div>
       </div>
-      <p class="note" style="margin:0">点链接打开视频看一眼，再点<b>通过</b>或<b>不通过</b>。这只是让你了解网红发了什么，结果会显示在对方的后台，不影响佣金。</p>
+      <p class="note" style="margin:0">点链接打开视频看一眼，再点<b>通过</b>或<b>不通过</b>。结果会显示在对方的后台。佣金照常按销售累计，但网红至少要有一条视频通过，才能给对方打款。</p>
     </div>
 
     <!-- 打款 -->
@@ -153,7 +153,7 @@
     set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch { /* ignore */ } },
   };
   const STATUS = { active: ['good', '合作中'], pending: ['warn', '等你审核'], paused: ['bad', '已暂停'] };
-  const ERR = { 'Wrong password.': '密码不对。请确认输入法是英文、大小写一致。如果还是不行，去 Vercel 把 ADMIN_PASSWORD 重新填一次再重新部署。', 'Set ADMIN_PASSWORD in Vercel, then redeploy.': '还没设置管理员密码：在 Vercel 的环境变量里加 ADMIN_PASSWORD，然后重新部署。', 'Nothing has cleared for this partner yet.': '这位网红还没有过了等待期的佣金。' };
+  const ERR = { 'Wrong password.': '密码不对。请确认输入法是英文、大小写一致。如果还是不行，去 Vercel 把 ADMIN_PASSWORD 重新填一次再重新部署。', 'Set ADMIN_PASSWORD in Vercel, then redeploy.': '还没设置管理员密码：在 Vercel 的环境变量里加 ADMIN_PASSWORD，然后重新部署。', 'Nothing has cleared for this partner yet.': '这位网红还没有过了等待期的佣金。', 'This partner has no approved video yet.': '这位网红还没有审核通过的视频，不能打款。先到「视频」里通过一条。', 'This partner has sales or payouts. Pause them instead.': '这位网红已经有成交或打款记录，不能删除，只能暂停。' };
   const zh = m => ERR[m] || m;
 
   // Where a creator posts, as links the owner can open to check the account.
@@ -207,7 +207,7 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { show(b.dataset.go); scrollTo({ top: 0, behavior: 'smooth' }); } });
 
   // ---------- render ----------
-  const payableOf = d => d.partners.filter(p => p.status === 'active' && p.due > 0 && p.due >= d.settings.min_payout);
+  const payableOf = d => d.partners.filter(p => p.status === 'active' && p.approved_videos > 0 && p.due > 0 && p.due >= d.settings.min_payout);
 
   function render() {
     const d = data, s = d.settings, ps = d.partners, site = d.site;
@@ -264,7 +264,7 @@
         <td><span class="pill ${cls}">${label}</span>${p.needs_price ? ' <span class="pill gray" title="有订单在等你填美区价格">' + p.needs_price + ' 单待定价</span>' : ''}</td>
         <td class="r num">${p.clicks.toLocaleString('en-US')}</td><td class="r num">${p.downloads}</td><td class="r num">${p.customers}</td>
         <td class="r num">${money(p.revenue)}</td><td class="r num money" style="font-weight:600">${money(p.commission)}</td>
-        <td class="acts"><button class="btn ${main[2]} small" data-act="${main[0]}" data-h="${esc(p.handle)}">${main[1]}</button><button class="btn ghost small" data-act="newLink" data-h="${esc(p.handle)}" data-n="${esc(p.name)}">重发后台链接</button></td></tr>`;
+        <td class="acts"><button class="btn ${main[2]} small" data-act="${main[0]}" data-h="${esc(p.handle)}">${main[1]}</button><button class="btn ghost small" data-act="newLink" data-h="${esc(p.handle)}" data-n="${esc(p.name)}">重发后台链接</button>${p.records ? '' : `<button class="btn ghost small" data-act="remove" data-h="${esc(p.handle)}" data-n="${esc(p.name)}">删除</button>`}</td></tr>`;
     }).join('') || `<tr><td colspan="8" class="muted" style="white-space:normal">还没有人申请。把申请页发给网红：${esc(site)}/partners</td></tr>`;
 
     // videos
@@ -282,12 +282,13 @@
     const owed = ps.filter(p => p.due > 0);
     $('#payRows').innerHTML = owed.map(p => {
       const why = p.status !== 'active' ? `<span class="pill ${p.status === 'pending' ? 'warn' : 'bad'}">${p.status === 'pending' ? '先通过审核' : '已暂停'}</span>`
+        : !p.approved_videos ? '<span class="pill warn">还没有通过的视频</span>'
         : p.due < s.min_payout ? `<span class="pill gray">不到 $${s.min_payout}，累计到下次</span>`
         : `<button class="btn primary small" data-act="markPaid" data-h="${esc(p.handle)}" data-amt="${money(p.due)}" data-n="${esc(p.name)}">标记已付</button>`;
       return `<tr><td><b>${esc(p.name)}</b></td><td class="note">${esc(p.paypal)}</td><td class="r num">${money(p.due)}</td><td class="r">${why}</td></tr>`;
     }).join('') || '<tr><td colspan="4" class="muted" style="white-space:normal">现在没有需要付的。佣金要过了等待期才会出现在这里。</td></tr>';
     $('#copyCsv').disabled = !payable.length;
-    $('#payRule').textContent = `规则：佣金在购买 ${s.hold_days} 天后才能付；一位网红累计不到 $${s.min_payout} 先不付；已付过的订单后来被苹果退款，会从下一次里扣回。这些数字可以在「设置」里改。`;
+    $('#payRule').textContent = `规则：佣金在购买 ${s.hold_days} 天后才能付；网红至少要有一条视频审核通过才能付；一位网红累计不到 $${s.min_payout} 先不付；已付过的订单后来被苹果退款，会从下一次里扣回。这些数字可以在「设置」里改。`;
 
     // settings (don't overwrite a field the admin is typing in)
     for (const el of $$('#settingsForm [name]')) if (document.activeElement !== el) el.value = s[el.name] ?? '';
@@ -312,9 +313,11 @@
   document.addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act, handle = b.dataset.h;
-    if (act === 'markPaid' && armed !== b) {
-      armed = b; b.textContent = `确认已付 ${b.dataset.amt}？`;
-      setTimeout(() => { if (armed === b) { armed = null; b.textContent = '标记已付'; } }, 4000);
+    const ask = act === 'markPaid' ? `确认已付 ${b.dataset.amt}？` : act === 'remove' ? `确认删除 ${b.dataset.n}？` : '';
+    if (ask && armed !== b) {
+      const was = b.textContent;
+      armed = b; b.textContent = ask;
+      setTimeout(() => { if (armed === b) { armed = null; b.textContent = was; } }, 4000);
       return;
     }
     armed = null; b.disabled = true;
@@ -324,6 +327,7 @@
     if (act === 'approve') toast('已通过');
     if (act === 'pause') toast('已暂停，对方的码不再记佣金');
     if (act === 'resume') toast('已恢复');
+    if (act === 'remove') toast(`已删除 ${b.dataset.n}`);
     if (act === 'videoApprove') toast('已通过');
     if (act === 'videoReject') toast('已标记为不通过');
     if (act === 'newLink') { $('#newLink').hidden = false; $('#newLinkFor').textContent = `${b.dataset.n} 的新后台链接`; $('#newLinkUrl').textContent = r.dashboard; }

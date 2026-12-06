@@ -56,7 +56,7 @@
     <div class="panel chart" id="cClicks" style="margin-bottom:16px"><header><h3>Link clicks per day</h3><span class="note" id="cClicksSum"></span></header><div class="svgbox"></div><div class="tip"></div></div>
 
     <div class="panel pad" style="margin-bottom:16px">
-      <div class="toolbar"><h2>Your videos</h2><span class="note">Add each video you post about TwoTake so we can see it.</span></div>
+      <div class="toolbar"><h2>Your videos</h2><span class="note">Add each video you post about TwoTake. Payouts start once one is approved.</span></div>
       <form id="videoForm" class="copyrow" style="margin:0 0 6px;padding:8px 8px 8px 14px" novalidate>
         <input id="videoUrl" style="flex:1;min-width:0;border:0;background:transparent;padding:6px 0" placeholder="Paste the link to your video" aria-label="Link to your video" autocomplete="off" autocapitalize="none" spellcheck="false">
         <button class="btn primary small" type="submit" id="videoBtn">Add video</button>
@@ -73,6 +73,7 @@
       <div class="panel pad bal">
         <h2>Payouts</h2>
         <div><span class="note">Ready for next payout</span><div class="big num" id="balReady">–</div></div>
+        <p class="note" id="payLock" hidden style="margin:0"><span class="pill warn">Payouts locked</span> Add a video you posted about TwoTake. Once we approve one, your earnings can be paid out. They keep adding up in the meantime.</p>
         <div class="kv"><span class="muted">Clearing (refund window)</span><b class="num" id="balPending">–</b></div>
         <div class="kv"><span class="muted">Paid to date</span><b class="num" id="balPaid">–</b></div>
         <div class="tbl" id="payTbl" hidden><table><thead><tr><th>Paid</th><th class="r">Amount</th></tr></thead><tbody id="paidRows"></tbody></table></div>
@@ -166,7 +167,8 @@
     $('#balReady').textContent = money(d.balance.ready);
     $('#balPending').textContent = money(d.balance.pending);
     $('#balPaid').textContent = money(d.balance.paid);
-    $('#payNote').textContent = `Earnings clear ${t.hold_days} days after purchase, because Apple can refund customers. We pay by PayPal each month once you have at least $${t.min_payout} cleared.`;
+    $('#payNote').textContent = `Earnings clear ${t.hold_days} days after purchase, because Apple can refund customers. We pay by PayPal each month once you have at least $${t.min_payout} cleared and one of your videos is approved.`;
+    $('#payLock').hidden = d.payout_unlocked !== false;
 
     const SITE_NAME = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', x: 'X', threads: 'Threads', facebook: 'Facebook' };
     const VSTATE = { pending: ['warn', 'In review'], approved: ['good', 'Approved'], rejected: ['gray', 'Not approved'] };

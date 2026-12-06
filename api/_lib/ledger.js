@@ -95,6 +95,31 @@ export async function balances(creatorId, holdDays) {
   return { ready: Math.max(0, b.ready), pending: b.pending, paid: p.paid };
 }
 
+/** A payout waits until the owner has approved at least one of the creator's videos about TwoTake. */
+export async function hasApprovedVideo(creatorId) {
+  const [r] = await q(`select count(*)::int as n from videos where creator_id = $1 and status = 'approved'`, [creatorId]);
+  return r.n > 0;
+}
+
+/**
+ * Deletes a creator who never earned anything: a test sign-up, or an application the owner turns down.
+ * Refuses once there is a real sale or a payout, because those records have to stay. Returns whether it deleted.
+ */
+export async function removeCreator(creatorId) {
+  const [m] = await q(
+    `select (select count(*) from conversions where creator_id = $1 and environment = 'Production')::int as sales,
+            (select count(*) from payouts where creator_id = $1)::int as payouts`,
+    [creatorId]
+  );
+  if (m.sales || m.payouts) return false;
+  // Children first: every one of these tables points at the creator.
+  for (const table of ['clicks', 'downloads_daily', 'attributions', 'videos', 'creator_tokens', 'conversions']) {
+    await q(`delete from ${table} where creator_id = $1`, [creatorId]);
+  }
+  await q(`delete from creators where id = $1`, [creatorId]);
+  return true;
+}
+
 /** Pays out everything that has cleared for one creator. Returns the amount, or 0 if nothing was due. */
 export async function markPaid(creatorId, holdDays, note) {
   const rows = await q(

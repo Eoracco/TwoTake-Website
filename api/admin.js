@@ -4,7 +4,7 @@ import { q } from './_lib/db.js';
 import { handler, send, readBody, bearer, sameSecret, sha256, HttpError, cleanHandle } from './_lib/http.js';
 import { ensureSchema } from './_lib/schema.js';
 import { getSettings, saveSettings, commissionFor, SITE } from './_lib/settings.js';
-import { markPaid } from './_lib/ledger.js';
+import { markPaid, hasApprovedVideo, removeCreator } from './_lib/ledger.js';
 import { syncDownloads, ascConfigured } from './_lib/asc.js';
 import { mailKeySet, sendMail } from './_lib/mail.js';
 
@@ -25,7 +25,10 @@ async function overview() {
        coalesce((select sum(v.commission_usd) from conversions v
           where v.creator_id = c.id and v.status = 'ok' and v.payout_id is null
             and v.purchased_at + make_interval(days => $1::int) <= now()), 0)::float8 as due,
-       (select count(*) from conversions v where v.creator_id = c.id and v.status = 'review')::int as needs_price
+       (select count(*) from conversions v where v.creator_id = c.id and v.status = 'review')::int as needs_price,
+       (select count(*) from videos x where x.creator_id = c.id and x.status = 'approved')::int as approved_videos,
+       ((select count(*) from conversions v where v.creator_id = c.id and v.environment = 'Production')
+          + (select count(*) from payouts o where o.creator_id = c.id))::int as records
      from creators c
      order by revenue desc, clicks desc, c.created_at desc`,
     [s.hold_days]
@@ -83,9 +86,16 @@ export default handler(async (req, res) => {
     case 'pause': { const c = await find(); await q(`update creators set status = 'paused' where id = $1`, [c.id]); break; }
     case 'markPaid': {
       const c = await find();
+      if (!(await hasApprovedVideo(c.id))) throw new HttpError(409, 'This partner has no approved video yet.');
       const amount = await markPaid(c.id, s.hold_days, String(b.note || '').slice(0, 200));
       if (!amount) throw new HttpError(409, 'Nothing has cleared for this partner yet.');
       result = { paid: amount };
+      break;
+    }
+    case 'remove': {
+      // For test sign-ups and applications the owner turns down. Anyone with a sale or a payout stays.
+      const c = await find();
+      if (!(await removeCreator(c.id))) throw new HttpError(409, 'This partner has sales or payouts. Pause them instead.');
       break;
     }
     case 'newLink': {

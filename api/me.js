@@ -2,7 +2,7 @@
 import { q } from './_lib/db.js';
 import { handler, send, query, readBody, bearer, sha256, HttpError } from './_lib/http.js';
 import { getSettings, publicTerms, SITE } from './_lib/settings.js';
-import { balances } from './_lib/ledger.js';
+import { balances, hasApprovedVideo } from './_lib/ledger.js';
 import { ensureSchema } from './_lib/schema.js';
 
 // Only links to these sites are accepted, so the owner never has to open an unknown address.
@@ -104,6 +104,7 @@ export default handler(async (req, res) => {
     conversions,
     videos,
     balance: await balances(me.id, s.hold_days),
+    payout_unlocked: await hasApprovedVideo(me.id),
     payouts,
   });
 });

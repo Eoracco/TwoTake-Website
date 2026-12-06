@@ -126,6 +126,14 @@ a = await admin({ action: 'markPaid', handle: 'mayafilms' }); assert.equal(a.sta
 await db.query(`update conversions set purchased_at = purchased_at - interval '31 days'`);
 a = await admin(); const maya = a.body.partners.find(p => p.handle === 'mayafilms');
 assert.equal(maya.due.toFixed(2), '31.02'); ok(`after the hold, $${maya.due.toFixed(2)} is due (12 months at $1.70 plus $10.62)`);
+// a payout also needs one approved video about TwoTake
+assert.equal(maya.approved_videos, 0); assert.equal((await me()).body.payout_unlocked, false);
+a = await admin({ action: 'markPaid', handle: 'mayafilms' }); assert.equal(a.status, 409); assert.match(a.body.error, /approved video/);
+r = await j('/api/me', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ url: 'https://www.instagram.com/reel/Cx1AbCdEfGh/' }) }); assert.equal(r.status, 200);
+assert.equal((await admin({ action: 'markPaid', handle: 'mayafilms' })).status, 409);
+a = await admin({ action: 'videoApprove', id: (await admin()).body.videos[0].id });
+assert.equal(a.body.partners.find(p => p.handle === 'mayafilms').approved_videos, 1); assert.equal((await me()).body.payout_unlocked, true);
+ok('earnings are held until one of the creator\'s videos is approved');
 a = await admin({ action: 'markPaid', handle: 'mayafilms', note: 'PayPal' }); assert.equal(a.body.paid, maya.due);
 r = await me(90); assert.equal(r.body.balance.ready, 0); assert.equal(r.body.balance.paid, maya.due); assert.equal(r.body.payouts.length, 1); ok('mark paid moves the money to "paid" and empties "ready"');
 assert.equal((await admin({ action: 'markPaid', handle: 'mayafilms' })).status, 409); ok('cannot pay the same earnings twice');
@@ -139,6 +147,14 @@ assert.deepEqual(rows, [{ c: -10.62 }]); ok('refund after payout is deducted fro
 // --- partner management
 a = await admin({ action: 'approve', handle: 'diego' }); assert.equal(a.body.partners.find(p => p.handle === 'diego').status, 'active');
 a = await admin({ action: 'pause', handle: 'diego' }); assert.equal((await j('/api/purchase?code=diego')).body.valid, false); ok('approve and pause work; a paused code stops earning');
+// a sign-up that never earned anything can be deleted; one with sales or payouts cannot
+await j('/@xiaoming', { headers: { 'User-Agent': 'Mozilla/5.0 Safari' } });
+a = await admin(); assert.equal(a.body.partners.find(p => p.handle === 'xiaoming').records, 0); assert.ok(a.body.partners.find(p => p.handle === 'mayafilms').records > 0);
+a = await admin({ action: 'remove', handle: 'xiaoming' }); assert.equal(a.status, 200); assert.ok(!a.body.partners.some(p => p.handle === 'xiaoming'));
+assert.equal((await db.query(`select count(*)::int n from clicks k where not exists (select 1 from creators c where c.id = k.creator_id)`)).rows[0].n, 0);
+assert.equal((await j('/api/purchase?code=xiaoming')).body.valid, false);
+a = await admin({ action: 'remove', handle: 'mayafilms' }); assert.equal(a.status, 409); assert.match(a.body.error, /sales or payouts/);
+assert.equal((await admin({ action: 'remove', handle: 'nobody-here' })).status, 404); ok('a test sign-up can be deleted with its clicks; a creator with sales or payouts cannot');
 a = await admin({ action: 'newLink', handle: 'mayafilms' }); assert.match(a.body.dashboard, /dashboard#/);
 assert.equal((await me()).status, 401); ok('a new dashboard link retires the old one');
 
@@ -146,16 +162,16 @@ assert.equal((await me()).status, 401); ok('a new dashboard link retires the old
 const freshToken = a.body.dashboard.split('#')[1];
 const mine = (body) => j('/api/me', { method: body ? 'POST' : 'GET', headers: { Authorization: `Bearer ${freshToken}` }, body: body && JSON.stringify(body) });
 r = await mine({ url: 'https://www.tiktok.com/@maya.films/video/7301234567890123456?lang=en#share' });
-assert.equal(r.status, 200); assert.deepEqual(r.body.videos.map(v => [v.platform, v.status]), [['tiktok', 'pending']]);
+assert.equal(r.status, 200); assert.deepEqual(r.body.videos.map(v => [v.platform, v.status]), [['tiktok', 'pending'], ['instagram', 'approved']]);
 assert.equal((await mine({ url: 'https://www.tiktok.com/@maya.films/video/7301234567890123456?lang=en' })).status, 409);
 assert.equal((await mine({ url: 'https://youtu.be/dQw4w9WgXcQ' })).body.videos[0].platform, 'youtube'); ok('a creator can add video links; the same link twice is refused');
 for (const bad of ['http://www.tiktok.com/@x/video/1', 'https://evil.example/tiktok.com/video', 'https://faketiktok.com/@x/video/1', 'javascript:alert(1)', 'not a link', 'https://youtube.com'])
   assert.equal((await mine({ url: bad })).status, 400, bad);
 ok('only https links to the known video sites are accepted');
-a = await admin(); assert.equal(a.body.videos.length, 2); assert.equal(a.body.videos[0].name, 'Maya Lin');
+a = await admin(); assert.equal(a.body.videos.length, 3); assert.equal(a.body.videos[0].name, 'Maya Lin');
 a = await admin({ action: 'videoApprove', id: a.body.videos.find(v => v.platform === 'tiktok').id });
 a = await admin({ action: 'videoReject', id: a.body.videos.find(v => v.platform === 'youtube').id });
-assert.deepEqual((await mine()).body.videos.map(v => [v.platform, v.status]).sort(), [['tiktok', 'approved'], ['youtube', 'rejected']]);
+assert.deepEqual((await mine()).body.videos.map(v => [v.platform, v.status]).sort(), [['instagram', 'approved'], ['tiktok', 'approved'], ['youtube', 'rejected']]);
 assert.equal((await admin({ action: 'videoApprove', id: 99999 })).status, 404); ok('the owner approves or declines each video and the creator sees the result');
 
 // --- email through Resend (captured here instead of sent)

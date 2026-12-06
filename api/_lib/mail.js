@@ -84,6 +84,7 @@ export function welcome(settings, c, token) {
       `https://${SITE}/partners/dashboard#${token}`,
       '',
       'Share your link anywhere. When someone buys TwoTake Pro with your code, you get paid.',
+      'Post a video about TwoTake and add its link in your dashboard. Payouts start once one of your videos is approved.',
       "When you post about TwoTake, label it as sponsored (#ad or the platform's paid-partnership tag).",
       '',
       'TwoTake Creators',

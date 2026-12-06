@@ -74,8 +74,8 @@
       </div>
       <div class="step-grid">
         <article class="step-card" data-reveal><span class="feature-number">01</span><h3>Get your link.</h3><p>Tell us who you are. Your link and your code work right away.</p></article>
-        <article class="step-card" data-reveal data-delay="1"><span class="feature-number">02</span><h3>Share it anywhere.</h3><p>Videos, your bio, group chats. Ask people to enter your code when they buy Pro.</p></article>
-        <article class="step-card" data-reveal data-delay="2"><span class="feature-number">03</span><h3>Get paid.</h3><p id="stepPay">We pay you by PayPal for every Pro purchase made with your code.</p></article>
+        <article class="step-card" data-reveal data-delay="1"><span class="feature-number">02</span><h3>Post about it.</h3><p>Make a video with TwoTake and put your link in your bio. Ask people to enter your code when they buy Pro.</p></article>
+        <article class="step-card" data-reveal data-delay="2"><span class="feature-number">03</span><h3>Get paid.</h3><p id="stepPay">We pay you by PayPal for every Pro purchase made with your code, once one of your videos is approved.</p></article>
       </div>
     </section>
 
@@ -140,7 +140,8 @@
       <dl class="faq-list">
         <div><dt>Who can join?</dt><dd>Anyone. You don't need a follower count. We ask for your real name and one social account so we know who we are paying.</dd></div>
         <div><dt>What exactly pays?</dt><dd>A TwoTake Pro purchase made with your code. Clicks and free downloads show on your dashboard, but they don't pay on their own.</dd></div>
-        <div><dt>When do I get paid?</dt><dd id="faqPay">By PayPal, after Apple's refund window has passed.</dd></div>
+        <div><dt>Do I have to post a video?</dt><dd>Yes, at least one. Post a video about TwoTake, add its link in your dashboard, and we approve it. Sales made before that still count: they are paid out once a video is approved.</dd></div>
+        <div><dt>When do I get paid?</dt><dd id="faqPay">By PayPal, after Apple's refund window has passed and one of your videos is approved.</dd></div>
       </dl>
     </section>
   </main>
@@ -207,7 +208,7 @@
     $('#chipALabel').textContent = (hasPrices ? 'for every ' : 'of every ') + NAMES[top.plan] + ' sale';
     $('#earnNote').innerHTML = (hasPrices ? 'Based on US prices, after Apple\'s fee.' : 'Your share of what TwoTake receives after Apple\'s fee.')
       + (t.viewer_perk ? ` Your viewers also get <b>${esc(t.viewer_perk)}</b> with your code.` : '');
-    $('#faqPay').textContent = `By PayPal. A sale clears ${t.hold_days} days after purchase, because Apple can refund customers. We pay each month once you have at least $${t.min_payout} cleared.`;
+    $('#faqPay').textContent = `By PayPal. A sale clears ${t.hold_days} days after purchase, because Apple can refund customers. We pay each month once you have at least $${t.min_payout} cleared and one approved video.`;
   }).catch(() => { /* the page already shows the standard terms */ });
 
   const name = $('#fName'), email = $('#fEmail');
