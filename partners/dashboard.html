@@ -41,7 +41,12 @@
 
     <div class="share">
       <div class="panel pad"><h3>Your link</h3><p class="note" style="margin:4px 0 0">Put it in your bio and video descriptions. It opens TwoTake on the App Store.</p>
-        <div class="copyrow"><code id="myLink"></code><button class="btn primary small" data-copy="#myLink" data-done="Link copied">Copy link</button></div></div>
+        <div class="copyrow"><code id="myLink"></code><button class="btn primary small" data-copy="#myLink" data-done="Link copied">Copy link</button></div>
+        <div class="qrrow" id="qrRow" hidden>
+          <div class="qrbox" id="myQr" role="img" aria-label="QR code for your link"></div>
+          <div><p class="note" style="margin:0 0 8px">Your QR code. Scanning it opens your link, so it counts like a click. Show it in a video or on a stream.</p>
+            <button class="btn ghost small" type="button" id="qrSave">Download QR code</button></div>
+        </div></div>
       <div class="panel pad"><h3>Your code</h3><p class="note" style="margin:4px 0 0" id="codeNote">Viewers enter it in TwoTake when they buy Pro. That is how a sale is credited to you.</p>
         <div class="copyrow"><code id="myCode" style="font-weight:700;letter-spacing:.06em"></code><button class="btn ghost small" data-copy="#myCode" data-done="Code copied">Copy</button></div></div>
     </div>
@@ -131,6 +136,37 @@
     render(d);
   }
 
+  // The creator's link as a QR code, drawn here in the browser. If the library cannot load, the row stays hidden.
+  let qrFor = '', qrCells = null;
+  async function drawQr(text, handle) {
+    if (qrFor === text) return;
+    try {
+      const { default: qrcode } = await import('/assets/qrcode.mjs');
+      const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+      const n = qr.getModuleCount(), cells = [];
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) cells.push([c, r]);
+      const m = 2, size = n + m * 2;
+      $('#myQr').innerHTML = `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/><path fill="#1d1d1f" d="${cells.map(([x, y]) => `M${x + m} ${y + m}h1v1h-1z`).join('')}"/></svg>`;
+      qrFor = text; qrCells = { n, cells, handle };
+      $('#qrRow').hidden = false;
+    } catch { /* no QR code this time; the link above still works */ }
+  }
+  // Saves a large PNG with the full white border a scanner needs.
+  $('#qrSave').addEventListener('click', () => {
+    if (!qrCells) return;
+    const { n, cells, handle } = qrCells, m = 4, px = Math.floor(1200 / (n + m * 2)), side = px * (n + m * 2);
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = side;
+    const g = canvas.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, side, side);
+    g.fillStyle = '#000'; for (const [x, y] of cells) g.fillRect((x + m) * px, (y + m) * px, px, px);
+    canvas.toBlob(blob => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = `twotake-${handle}-qr.png`;
+      document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, 'image/png');
+  });
+
   // Adds a video, then redraws with the fresh list. Errors go back to the form.
   async function submitVideo(url) {
     render(await api(`/api/me?days=${days}`, { token, body: { url } }));
@@ -141,6 +177,7 @@
     const c = d.creator, t = d.terms;
     $('#hello').textContent = `Hi ${c.name.split(' ')[0]}`;
     $('#myLink').textContent = c.link; $('#myCode').textContent = c.code;
+    drawQr('https://' + c.link, c.handle);
     if (t.viewer_perk) $('#codeNote').textContent = `Viewers enter it in TwoTake when they buy Pro and get ${t.viewer_perk}.`;
 
     const banner = $('#statusBanner');

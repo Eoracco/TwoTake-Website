@@ -90,6 +90,15 @@ nav a:hover { color: #000; }
 .accent-line { color: transparent; background: linear-gradient(105deg, #1d1d1f 10%, #6d5430 48%, #cf9d32 75%, #8b6722); -webkit-background-clip: text; background-clip: text; }
 .hero-lede { max-width: 710px; margin: 34px auto 0; color: var(--muted); font-size: clamp(20px, 2.1vw, 27px); font-weight: 480; line-height: 1.36; letter-spacing: -.025em; }
 .hero-actions { margin-top: 34px; display: flex; align-items: center; justify-content: center; gap: 26px; }
+/* A computer cannot install an iPhone app, so wide screens with a mouse also get a code to scan. */
+.qr-scan { display: none; }
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .qr-scan { display: inline-flex; align-items: center; gap: 16px; margin-top: 30px; padding: 10px 24px 10px 10px; border: 1px solid var(--line); border-radius: 24px; background: var(--white); text-align: left; }
+  .qr-scan img { display: block; width: 96px; height: 96px; border-radius: 14px; }
+  .qr-scan p { margin: 0; display: grid; gap: 4px; }
+  .qr-scan strong { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+  .qr-scan span { color: var(--muted); font-size: 14px; }
+}
 .product-hero { width: min(900px, 94vw); height: 590px; margin: 48px auto 0; position: relative; display: flex; justify-content: center; align-items: center; }
 .soft-glow { position: absolute; left: 50%; top: 50%; width: 620px; height: 430px; transform: translate(-50%, -48%); background: radial-gradient(ellipse, rgba(224, 178, 76, .16), rgba(140, 181, 235, .07) 44%, transparent 72%); filter: blur(14px); }
 .device-shell {

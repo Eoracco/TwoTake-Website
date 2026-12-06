@@ -24,6 +24,10 @@ const tx = (over = {}) => ({
 assert.equal((await j('/api/apply')).status, 200);
 assert.equal((await j('/@anyone', { headers: { 'User-Agent': 'Mozilla/5.0 Safari' } })).status, 302); ok('public pages create the tables on the first request');
 
+// --- the QR code on the home page opens the App Store under its own campaign name
+const qrGo = await j('/get'); assert.equal(qrGo.status, 302); assert.match(qrGo.headers.get('location'), /^https:\/\/apps\.apple\.com\/app\/apple-store\/id\d+\?(pt=[^&]+&)?ct=website-qr&mt=8$/);
+assert.equal((await j('/api/go')).headers.get('location').includes('ct='), false); ok('the home page QR address redirects to the App Store as its own campaign');
+
 // --- admin
 assert.equal((await j('/api/admin')).status, 401); ok('admin needs the password');
 let a = await admin(); assert.equal(a.status, 200); assert.deepEqual(a.body.partners, []); ok('admin signs in to an empty program');

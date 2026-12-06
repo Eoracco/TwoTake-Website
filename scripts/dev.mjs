@@ -10,7 +10,7 @@ import { sign, X509Certificate } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 
 /** A throwaway certificate chain so tests can produce "Apple-signed" data. */
 async function testSigner() {
@@ -49,6 +49,7 @@ export async function start(port = 4173) {
     const path = decodeURIComponent(req.url.split('?')[0]);
     try {
       if (path.startsWith('/@')) return api.go(req, res);
+      if (path === '/get') { req.url = '/api/go?src=qr'; return api.go(req, res); }
       if (path.startsWith('/api/')) {
         const fn = api[path.slice(5)];
         if (!fn) { res.statusCode = 404; return res.end('no such function'); }
